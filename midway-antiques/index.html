@@ -1,0 +1,563 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="darkreader-lock">
+<title>Midway Antique Planner</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800&family=IBM+Plex+Mono:wght@400;500;600&family=Source+Sans+3:wght@400;600;700&display=swap">
+<style>
+/* Layout: two columns on wide screens (your built antiques and the hero picker left, the hero's build plan right); one column on phones. */
+:root {
+  --bg: #f1f3f4; --surface: #fbfcfc; --surface-2: #e7ebed; --ink: #13191e; --ink-2: #46515b; --muted: #727e88; --line: #d6dce0;
+  --accent: #8a5d0c; --accent-soft: #f4e8cc; --accent-ink: #ffffff;
+  --done: #2b7a46; --done-soft: #ddefe3; --done-ink: #ffffff;
+  --badge-bg: rgba(8, 10, 12, .74); --badge-ink: #ffffff;
+  --f-display: "Big Shoulders Display", "Arial Narrow", "Roboto Condensed", Impact, sans-serif;
+  --f-body: "Source Sans 3", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0d1114; --surface: #151a1e; --surface-2: #1e252b; --ink: #e7ebee; --ink-2: #b2bcc5; --muted: #87929c; --line: #2a333b;
+    --accent: #e3b350; --accent-soft: #3a2e14; --accent-ink: #1a1305;
+    --done: #5cbf82; --done-soft: #16301f; --done-ink: #08170d;
+    color-scheme: dark;
+  }
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  background: var(--bg); color: var(--ink); font-family: var(--f-body); font-size: 16px; line-height: 1.5;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 0 56px;
+}
+[hidden] { display: none !important; }
+img { max-width: 100%; }
+img.broken { visibility: hidden; }
+button { font: inherit; color: inherit; }
+a { color: inherit; text-underline-offset: 3px; text-decoration-color: var(--line); }
+a:hover { text-decoration-color: var(--accent); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+h1, h2, h3, h4, p { margin: 0; }
+h1, h2 { text-wrap: balance; }
+
+.wrap { max-width: 1240px; margin: 0 auto; }
+.top { padding-block: 28px 20px; display: grid; gap: 8px; border-bottom: 1px solid var(--line); margin-bottom: 20px; }
+.eyebrow { font-size: 12px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--accent); }
+h1 { font-family: var(--f-display); font-weight: 800; font-size: clamp(38px, 6vw, 58px); line-height: .95; text-transform: uppercase; letter-spacing: .01em; }
+.lede { color: var(--ink-2); max-width: 64ch; }
+
+.layout { display: grid; gap: 20px; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 960px) { .layout { grid-template-columns: minmax(0, 430px) minmax(0, 1fr); align-items: start; } }
+.col { display: grid; gap: 20px; min-width: 0; }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px; display: grid; gap: 14px; min-width: 0; }
+h2 { font-family: var(--f-display); font-weight: 700; font-size: 25px; line-height: 1.05; text-transform: uppercase; letter-spacing: .02em; }
+h4 { font-size: 11.5px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.sec-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; }
+.hint { font-size: 14px; color: var(--ink-2); }
+.gold { font-family: var(--f-mono); font-variant-numeric: tabular-nums; color: var(--accent); white-space: nowrap; }
+
+/* Built antiques */
+#built-panel > summary { list-style: none; cursor: pointer; display: grid; gap: 10px; }
+#built-panel > summary::-webkit-details-marker { display: none; }
+#built-panel[open] > summary { margin-bottom: 14px; }
+.summary-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.chev { width: 26px; height: 26px; display: grid; place-items: center; border-radius: 6px; border: 1px solid var(--line); color: var(--ink-2); flex: none; transition: transform .2s; }
+.chev svg { width: 12px; height: 12px; }
+#built-panel[open] .chev { transform: rotate(180deg); }
+.progress { display: grid; gap: 6px; }
+.progress-label { font-family: var(--f-mono); font-size: 13px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.progress-label b { color: var(--ink); font-size: 16px; font-weight: 600; }
+.bar { height: 6px; background: var(--surface-2); border-radius: 3px; overflow: hidden; }
+.bar > span { display: block; height: 100%; width: 0; background: var(--done); border-radius: 3px; transition: width .3s ease; }
+.built-body { display: grid; gap: 12px; }
+.ant-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px; }
+.ant-tile {
+  display: flex; align-items: center; gap: 8px; min-width: 0; padding: 5px 8px 5px 5px; text-align: left; cursor: pointer;
+  border: 1px solid var(--line); border-radius: 7px; background: var(--surface); font-size: 14px; line-height: 1.2;
+}
+.ant-tile:hover { border-color: var(--muted); }
+.ant-tile .ic { width: 36px; height: 26px; border-radius: 3px; flex: none; filter: grayscale(.9); opacity: .65; }
+.ant-tile .aname { flex: 1; min-width: 0; font-weight: 600; }
+.ant-tile .note { display: block; font-size: 11px; font-weight: 400; color: var(--muted); }
+.tick { width: 18px; height: 18px; border-radius: 50%; border: 1.5px solid var(--line); flex: none; display: grid; place-items: center; }
+.tick svg { width: 11px; height: 11px; stroke: var(--done-ink); opacity: 0; }
+.ant-tile[aria-pressed="true"] { background: var(--done-soft); border-color: var(--done); }
+.ant-tile[aria-pressed="true"] .ic { filter: none; opacity: 1; }
+.ant-tile[aria-pressed="true"] .tick { background: var(--done); border-color: var(--done); }
+.ant-tile[aria-pressed="true"] .tick svg { opacity: 1; }
+.built-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+#link-out { width: 100%; font-family: var(--f-mono); font-size: 12px; padding: 6px 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface-2); color: var(--ink); }
+
+/* Buttons */
+.btn { font-size: 14px; font-weight: 600; padding: 6px 12px; border-radius: 6px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; line-height: 1.3; }
+.btn:hover { border-color: var(--muted); }
+.btn.primary { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.btn.primary:hover { opacity: .88; }
+.btn.quiet { border-color: transparent; background: transparent; color: var(--ink-2); }
+.btn.quiet:hover { color: var(--ink); border-color: var(--line); }
+
+/* Hero picker */
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+.seg button { font-size: 13px; padding: 3px 10px; background: transparent; color: var(--ink-2); border: 0; cursor: pointer; }
+.seg button + button { border-left: 1px solid var(--line); }
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+.hero-group { display: grid; gap: 8px; }
+.group-label { font-size: 11.5px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.hero-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 6px; }
+.hero {
+  position: relative; display: grid; padding: 0; cursor: pointer; text-align: left; overflow: hidden;
+  border: 1px solid var(--line); border-radius: 7px; background: var(--surface-2);
+}
+.hero:hover { border-color: var(--muted); }
+.hero img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; }
+.hero.all-built img { filter: grayscale(.7); opacity: .6; }
+.hname { font-size: 12.5px; font-weight: 600; padding: 3px 6px 4px; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.left { position: absolute; top: 4px; right: 4px; font-family: var(--f-mono); font-size: 11px; font-weight: 500; line-height: 1.4; padding: 0 5px; border-radius: 4px; background: var(--badge-bg); color: var(--badge-ink); }
+.left.zero { background: var(--done); color: var(--done-ink); }
+.hero[aria-pressed="true"] { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.hero[aria-pressed="true"] .hname { background: var(--accent); color: var(--accent-ink); }
+
+/* Plan */
+#plan { scroll-margin-top: 12px; }
+.plan-head { display: flex; gap: 14px; align-items: center; }
+.plan-head img { width: 116px; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 6px; flex: none; background: var(--surface-2); }
+.plan-head h2 { font-size: clamp(30px, 4vw, 40px); }
+.plan-sub { color: var(--ink-2); font-size: 15px; display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; }
+.pill { display: inline-block; font-family: var(--f-body); font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; line-height: 1.5; padding: 0 6px; border-radius: 4px; border: 1px solid var(--line); color: var(--ink-2); white-space: nowrap; }
+.pill.tier-a { color: var(--accent); border-color: var(--accent); }
+.block { display: grid; gap: 10px; }
+.need-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 6px; }
+.need { display: flex; gap: 8px; align-items: center; padding: 6px 8px 6px 6px; border: 1px solid var(--line); border-radius: 7px; min-width: 0; }
+.need.shared { border-color: var(--accent); background: var(--accent-soft); }
+.need .ic { width: 36px; height: 26px; border-radius: 3px; flex: none; }
+.need-text { flex: 1; min-width: 0; }
+.need .nm { font-weight: 600; font-size: 14px; line-height: 1.2; }
+.need .for { font-size: 12.5px; color: var(--ink-2); line-height: 1.3; }
+.need .count { font-family: var(--f-mono); font-size: 12px; font-weight: 600; color: var(--accent); flex: none; }
+
+.cards { display: grid; gap: 12px; }
+.card { border: 1px solid var(--line); border-radius: 10px; padding: 14px; display: grid; gap: 12px; min-width: 0; background: var(--surface); }
+.card-head { display: flex; gap: 12px; align-items: flex-start; }
+.card-head .ic-l { width: 55px; height: 40px; border-radius: 4px; flex: none; }
+.card-title { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.card-title h3 { font-size: 19px; line-height: 1.25; display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; }
+.card-title p { font-size: 14px; color: var(--ink-2); }
+.routes { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.routes h4 { margin-right: 2px; }
+.route { font-size: 13px; padding: 2px 9px; border: 1px solid var(--line); border-radius: 999px; background: transparent; color: var(--ink-2); cursor: pointer; }
+.route[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.recipe { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.comp { display: inline-flex; align-items: center; gap: 7px; padding: 4px 9px 4px 4px; border-radius: 7px; background: var(--surface-2); min-width: 0; }
+.comp .ic { width: 36px; height: 26px; border-radius: 3px; flex: none; }
+.comp-text { display: grid; line-height: 1.15; min-width: 0; }
+.c-name { font-size: 14px; font-weight: 600; }
+.c-cost { font-family: var(--f-mono); font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.comp.scroll { background: transparent; border: 1px dashed var(--line); }
+.tag { font-size: 10px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--accent); margin-left: 4px; }
+.qty { font-family: var(--f-mono); font-weight: 600; color: var(--accent); }
+.op { font-family: var(--f-mono); color: var(--muted); }
+.sum { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.total { font-size: 16px; font-weight: 600; }
+.more > summary { cursor: pointer; font-size: 14px; font-weight: 600; color: var(--ink-2); width: fit-content; }
+.more > summary:hover { color: var(--ink); }
+.more-body { display: grid; gap: 16px; padding-top: 12px; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 640px) { .more-body { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); } }
+.more-body > div { display: grid; gap: 8px; align-content: start; min-width: 0; }
+.tree, .tree ul, .base, .stats { list-style: none; margin: 0; padding: 0; }
+.tree ul { padding-left: 16px; margin-left: 13px; border-left: 1px solid var(--line); }
+.tree li { padding-top: 4px; }
+.node, .base li { display: flex; align-items: center; gap: 7px; font-size: 14px; line-height: 1.25; }
+.node .ic-s, .base .ic-s { width: 28px; height: 20px; border-radius: 2px; flex: none; }
+.node .gold, .base .gold { font-size: 12px; margin-left: auto; padding-left: 8px; }
+.node.scroll-node { color: var(--ink-2); }
+.alt { display: block; font-size: 12.5px; color: var(--muted); padding-left: 35px; line-height: 1.3; }
+.base { display: grid; gap: 4px; }
+.scroll-sum { font-size: 13px; color: var(--ink-2); }
+.stats { display: grid; gap: 2px; font-size: 13.5px; color: var(--ink-2); }
+.card-foot { display: flex; justify-content: flex-end; }
+
+.done-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.done-chip { display: inline-flex; align-items: center; gap: 6px; padding: 3px 8px 3px 3px; border-radius: 6px; border: 1px solid var(--done); background: var(--done-soft); font-size: 13px; font-weight: 600; cursor: pointer; }
+.done-chip .ic-s { width: 28px; height: 20px; border-radius: 2px; }
+.done-chip .x { color: var(--ink-2); font-weight: 400; }
+.empty { display: grid; gap: 10px; padding: 18px; border: 1px dashed var(--line); border-radius: 10px; }
+.empty .big { font-size: 18px; font-weight: 600; }
+.pick-row { display: flex; flex-wrap: wrap; gap: 6px; }
+
+.foot { margin-top: 28px; padding-top: 14px; border-top: 1px solid var(--line); font-size: 13px; color: var(--muted); display: grid; gap: 4px; }
+
+#toast {
+  position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(16px + env(safe-area-inset-bottom, 0px)); z-index: 20;
+  display: flex; align-items: center; gap: 12px; max-width: calc(100% - 32px); padding: 9px 10px 9px 14px; border-radius: 8px;
+  background: var(--ink); color: var(--bg); font-size: 14px; box-shadow: 0 6px 24px rgba(0, 0, 0, .25);
+}
+#toast .t-undo { background: transparent; border: 1px solid currentColor; color: inherit; border-radius: 5px; padding: 2px 10px; font-weight: 600; cursor: pointer; }
+@media (prefers-reduced-motion: reduce) { .bar > span, .chev { transition: none; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <span class="eyebrow">Dota 2 · Midway of Madness · Patch 7.42a</span>
+    <h1>Antique Planner</h1>
+    <p class="lede">Tick the antiques you have built, then pick a hero. The plan lists the components for every antique in that hero's pool that you still need to build.</p>
+  </header>
+
+  <div class="layout">
+    <div class="col">
+      <details class="panel" id="built-panel" open>
+        <summary>
+          <div class="summary-row">
+            <h2>Antiques you've built</h2>
+            <span class="chev" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 4.5 6 8l3.5-3.5"/></svg></span>
+          </div>
+          <div class="progress">
+            <span class="progress-label"><b id="prog-n">0</b> / <span id="prog-total">21</span> for Build All Antiques<span id="prog-extra"></span></span>
+            <div class="bar"><span id="prog-bar"></span></div>
+          </div>
+        </summary>
+        <div class="built-body">
+          <p class="hint">Trident doesn't count toward the achievement.</p>
+          <div class="ant-grid" id="ant-grid"></div>
+          <div class="built-actions">
+            <button type="button" class="btn" id="copy-link">Copy link with my progress</button>
+            <button type="button" class="btn quiet" id="clear-all">Clear all</button>
+          </div>
+          <input type="text" id="link-out" readonly hidden aria-label="Link with your progress">
+        </div>
+      </details>
+
+      <section class="panel" aria-labelledby="hero-h">
+        <div class="sec-head">
+          <h2 id="hero-h">Pick a hero</h2>
+          <div class="seg" role="group" aria-label="Hero order">
+            <button type="button" data-sort="game" aria-pressed="true">Game order</button>
+            <button type="button" data-sort="left" aria-pressed="false">Most left</button>
+          </div>
+        </div>
+        <div id="hero-groups" class="block"></div>
+      </section>
+    </div>
+
+    <section class="panel" id="plan" aria-live="polite"></section>
+  </div>
+
+  <footer class="foot">
+    <p>Recipes, hero pools and priority tiers from <a href="https://midwaymadness.org/antiques" target="_blank" rel="noopener">midwaymadness.org/antiques</a> (patch 7.42a, updated 4 December 2026). Gold is base shop price and leaves out run discounts.</p>
+    <p>Your built antiques are saved in this browser. Use “Copy link with my progress” to move them to another device.</p>
+  </footer>
+</div>
+
+<div id="toast" role="status" hidden><span class="t-msg"></span><button type="button" class="t-undo" hidden>Undo</button></div>
+
+<script src="data.js"></script>
+<script>
+(() => {
+  const D = window.MM_DATA;
+  const M = D.materials;
+  const ITEMS = D.items;
+  const ITEM = Object.fromEntries(ITEMS.map(i => [i.id, i]));
+  // The 22 antiques that sit in hero pools; the five upgrade steps (Enchanted Quiver etc.) only appear inside recipes.
+  const TRACKED = ITEMS.filter(i => !i.inherited).sort((a, b) => a.name.localeCompare(b.name));
+  const TRACKED_IDS = new Set(TRACKED.map(i => i.id));
+  const NOT_COUNTED = new Set(['trident']);
+  const COUNTED_TOTAL = TRACKED.filter(i => !NOT_COUNTED.has(i.id)).length;
+  const FUTURE = new Set(D.futureHeroes);
+  const HERO_IMG = id => `https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/${id}.png`;
+  const RECIPE_IMG = 'https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/items/recipe.png';
+  const CHECK = '<svg viewBox="0 0 12 12" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 6.5l2.2 2.2 4.8-5"/></svg>';
+
+  const $ = s => document.querySelector(s);
+  const fmt = n => Number(n).toLocaleString('en-US');
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const nameOf = id => (M[id] ? M[id].name : id);
+  const costOf = id => (M[id] ? M[id].cost : 0);
+  const img = (id, cls) => (M[id] && M[id].icon ? `<img class="${cls}" src="${esc(M[id].icon)}" alt="" loading="lazy" width="88" height="64">` : '');
+  const tally = list => { const m = new Map(); for (const x of list) m.set(x, (m.get(x) || 0) + 1); return [...m]; };
+  const qtyTag = q => (q > 1 ? ` <b class="qty">×${q}</b>` : '');
+
+  // ---- saved state (this browser only) ----
+  const KEY = 'midway-antiques:';
+  const load = (k, f) => { try { const v = localStorage.getItem(KEY + k); return v == null ? f : JSON.parse(v); } catch { return f; } };
+  const save = (k, v) => { try { localStorage.setItem(KEY + k, JSON.stringify(v)); } catch { /* storage blocked: keep working for this visit */ } };
+
+  const state = {
+    built: new Set((load('built', []) || []).filter(id => TRACKED_IDS.has(id))),
+    hero: load('hero', null),
+    sort: load('sort', 'game') === 'left' ? 'left' : 'game',
+    routes: load('routes', {}) || {},
+  };
+  if (!D.heroes[state.hero]) state.hero = D.heroOrder[0];
+  const openDetails = new Set();
+  let showAllNeed = false;
+  const saveBuilt = () => save('built', [...state.built]);
+
+  // ---- derived ----
+  const poolFor = h => TRACKED.filter(i => i.heroes.includes(h));
+  const leftFor = h => poolFor(h).filter(i => !state.built.has(i.id));
+  const routeIdx = it => Math.min(Number(state.routes[it.id]) || 0, it.recipes.length - 1);
+  const routeOf = it => it.recipes[routeIdx(it)];
+  const heroList = it => it.heroes.map(h => D.heroes[h]).filter(Boolean).sort().join(', ');
+
+  function flattenInto(ids, acc) {
+    for (const id of ids) {
+      const r = M[id] && M[id].recipes[0];
+      if (!r) acc.base.set(id, (acc.base.get(id) || 0) + 1);
+      else { acc.scroll += r.rc; flattenInto(r.in, acc); }
+    }
+    return acc;
+  }
+
+  // ---- rendering ----
+  function renderBuilt() {
+    const counted = TRACKED.filter(i => !NOT_COUNTED.has(i.id) && state.built.has(i.id)).length;
+    $('#prog-n').textContent = counted;
+    $('#prog-total').textContent = COUNTED_TOTAL;
+    $('#prog-extra').textContent = state.built.has('trident') ? ' · Trident built too' : '';
+    $('#prog-bar').style.width = (counted / COUNTED_TOTAL * 100) + '%';
+    $('#ant-grid').innerHTML = TRACKED.map(i => `
+      <button type="button" class="ant-tile" data-ant="${i.id}" aria-pressed="${state.built.has(i.id)}" title="${esc(i.heroes.length + ' heroes: ' + heroList(i))}">
+        ${img(i.id, 'ic')}
+        <span class="aname">${esc(i.name)}${NOT_COUNTED.has(i.id) ? '<span class="note">Not counted</span>' : ''}</span>
+        <span class="tick" aria-hidden="true">${CHECK}</span>
+      </button>`).join('');
+  }
+
+  function heroTile(h) {
+    const total = poolFor(h).length;
+    const left = leftFor(h).length;
+    return `<button type="button" class="hero${left ? '' : ' all-built'}" data-hero="${h}" aria-pressed="${state.hero === h}" aria-label="${esc(D.heroes[h])}: ${left} of ${total} antiques left">
+      <img src="${HERO_IMG(h)}" alt="" loading="lazy" width="256" height="144">
+      <span class="hname">${esc(D.heroes[h])}</span>
+      <span class="left${left ? '' : ' zero'}" aria-hidden="true">${left ? left + ' left' : 'all built'}</span>
+    </button>`;
+  }
+
+  function renderHeroes() {
+    document.querySelectorAll('[data-sort]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.sort === state.sort)));
+    const order = D.heroOrder;
+    const groups = [['Available now', order.filter(h => !FUTURE.has(h))], ['Chapter 2 heroes', order.filter(h => FUTURE.has(h))]];
+    $('#hero-groups').innerHTML = groups.map(([label, list]) => {
+      const hs = state.sort === 'left' ? [...list].sort((a, b) => leftFor(b).length - leftFor(a).length || order.indexOf(a) - order.indexOf(b)) : list;
+      return `<div class="hero-group"><h3 class="group-label">${label}</h3><div class="hero-grid">${hs.map(heroTile).join('')}</div></div>`;
+    }).join('');
+  }
+
+  function compChip(id, q) {
+    const antique = ITEM[id] ? '<span class="tag">Antique</span>' : '';
+    return `<span class="comp">${img(id, 'ic')}<span class="comp-text"><span class="c-name">${esc(nameOf(id))}${qtyTag(q)}${antique}</span><span class="c-cost">${fmt(costOf(id))} gold${q > 1 ? ' each' : ''}</span></span></span>`;
+  }
+
+  const scrollChip = rc => `<span class="comp scroll"><img class="ic" src="${RECIPE_IMG}" alt="" loading="lazy" width="88" height="64"><span class="comp-text"><span class="c-name">Scroll</span><span class="c-cost">${fmt(rc)} gold</span></span></span>`;
+  const scrollNode = rc => `<li><span class="node scroll-node"><img class="ic-s" src="${RECIPE_IMG}" alt="" loading="lazy" width="88" height="64"><span>Scroll</span><span class="gold">${fmt(rc)}</span></span></li>`;
+
+  function nodeHTML(id, q) {
+    const m = M[id];
+    const r = m && m.recipes[0];
+    const alts = m && m.recipes.length > 1
+      ? `<span class="alt">Or: ${m.recipes.slice(1).map(x => tally(x.in).map(([c, n]) => esc(nameOf(c)) + (n > 1 ? ' ×' + n : '')).join(' + ')).join(' · ')}</span>`
+      : '';
+    const kids = r ? `<ul>${tally(r.in).map(([c, n]) => nodeHTML(c, n)).join('')}${r.rc ? scrollNode(r.rc) : ''}</ul>` : '';
+    return `<li><span class="node">${img(id, 'ic-s')}<span>${esc(nameOf(id))}${qtyTag(q)}</span><span class="gold">${fmt(costOf(id))}</span></span>${alts}${kids}</li>`;
+  }
+
+  function cardHTML(it) {
+    const ri = routeIdx(it);
+    const r = it.recipes[ri];
+    const parts = tally(r.in);
+    const routes = it.recipes.length > 1
+      ? `<div class="routes" role="group" aria-label="Recipe route for ${esc(it.name)}"><h4>Route</h4>${it.recipes.map((x, k) =>
+          `<button type="button" class="route" data-route="${it.id}" data-k="${k}" aria-pressed="${k === ri}">${tally(x.in).map(([c, n]) => esc(nameOf(c)) + (n > 1 ? ' ×' + n : '')).join(' + ')}</button>`).join('')}</div>`
+      : '';
+    const acc = flattenInto(r.in, { base: new Map(), scroll: r.rc });
+    const base = [...acc.base].sort((a, b) => costOf(b[0]) * b[1] - costOf(a[0]) * a[1])
+      .map(([c, q]) => `<li>${img(c, 'ic-s')}<span>${esc(nameOf(c))}${qtyTag(q)}</span><span class="gold">${fmt(costOf(c) * q)}</span></li>`).join('');
+    const detailsId = 'more-' + it.id;
+    return `<article class="card" id="card-${it.id}">
+      <div class="card-head">${img(it.id, 'ic-l')}
+        <div class="card-title">
+          <h3>${esc(it.name)} <span class="pill${it.tier === 'A' ? ' tier-a' : ''}" title="Priority tier from midwaymadness.org">Tier ${esc(it.tier)}</span>${NOT_COUNTED.has(it.id) ? '<span class="pill">Not counted</span>' : ''}</h3>
+          <p>${esc(it.summary)}</p>
+        </div>
+      </div>
+      ${routes}
+      <div class="recipe">${parts.map(([c, q]) => compChip(c, q)).join('<span class="op">+</span>')}${r.rc ? '<span class="op">+</span>' + scrollChip(r.rc) : ''}<span class="sum"><span class="op">=</span><span class="total gold">${fmt(it.cost)}</span></span></div>
+      <details class="more" data-details="${detailsId}"${openDetails.has(detailsId) ? ' open' : ''}>
+        <summary>Full breakdown and stats</summary>
+        <div class="more-body">
+          <div><h4>Recipe tree</h4><ul class="tree">${parts.map(([c, q]) => nodeHTML(c, q)).join('')}${r.rc ? scrollNode(r.rc) : ''}</ul></div>
+          <div>
+            <h4>Base items to buy</h4><ul class="base">${base}</ul>
+            <p class="scroll-sum">plus ${fmt(acc.scroll)} gold in scrolls</p>
+            <h4>Stats</h4><ul class="stats">${it.stats.map(s => `<li>${esc(s)}</li>`).join('')}</ul>
+          </div>
+        </div>
+      </details>
+      <div class="card-foot"><button type="button" class="btn primary" data-mark="${it.id}">Mark as built</button></div>
+    </article>`;
+  }
+
+  function renderPlan() {
+    const h = state.hero;
+    const pool = poolFor(h);
+    const tierRank = t => (t === 'A' ? 0 : 1);
+    const left = pool.filter(i => !state.built.has(i.id)).sort((a, b) => tierRank(a.tier) - tierRank(b.tier) || a.name.localeCompare(b.name));
+    const done = pool.filter(i => state.built.has(i.id));
+
+    let html = `<div class="plan-head"><img src="${HERO_IMG(h)}" alt="" width="256" height="144">
+      <div><h2>${esc(D.heroes[h])}</h2>
+      <p class="plan-sub"><span>${left.length ? `<b>${left.length}</b> of ${pool.length} antiques left to build` : `All ${pool.length} antiques built`}</span>${FUTURE.has(h) ? '<span class="pill">Chapter 2</span>' : ''}</p></div></div>`;
+
+    if (!left.length) {
+      const best = D.heroOrder.filter(x => x !== h).map(x => [x, leftFor(x).length]).filter(([, n]) => n > 0)
+        .sort((a, b) => b[1] - a[1]).slice(0, 4);
+      html += `<div class="empty"><p class="big">Every antique in ${esc(D.heroes[h])}'s pool is built.</p>${best.length
+        ? `<p class="hint">Heroes with the most antiques left:</p><div class="pick-row">${best.map(([x, n]) => `<button type="button" class="btn" data-pick="${x}">${esc(D.heroes[x])} · ${n} left</button>`).join('')}</div>`
+        : '<p class="hint">That was the last one. You have built every antique in every hero pool.</p>'}</div>`;
+    } else {
+      const need = new Map();
+      for (const it of left) {
+        for (const [c, q] of tally(routeOf(it).in)) {
+          if (!need.has(c)) need.set(c, []);
+          need.get(c).push(it.name + (q > 1 ? ` (×${q})` : ''));
+        }
+      }
+      const needSorted = [...need].sort((a, b) => b[1].length - a[1].length || costOf(b[0]) - costOf(a[0]));
+      const sharedCount = needSorted.filter(([, a]) => a.length > 1).length;
+      const limit = Math.max(6, sharedCount);
+      const shown = showAllNeed ? needSorted : needSorted.slice(0, limit);
+      const toggle = needSorted.length > limit
+        ? `<button type="button" class="btn quiet" data-need-toggle="1">${showAllNeed ? 'Show fewer' : `Show all ${needSorted.length} components`}</button>`
+        : '';
+      html += `<div class="block"><div class="sec-head"><h4>Components to look for</h4>${sharedCount ? '<span class="hint">Highlighted ones go into more than one antique.</span>' : ''}</div>
+        <div class="need-list">${shown.map(([c, ants]) => `<div class="need${ants.length > 1 ? ' shared' : ''}">${img(c, 'ic')}<div class="need-text"><div class="nm">${esc(nameOf(c))}</div><div class="for">${ants.map(esc).join(', ')}</div></div>${ants.length > 1 ? `<span class="count">${ants.length}×</span>` : ''}</div>`).join('')}</div>${toggle ? `<div>${toggle}</div>` : ''}</div>`;
+      html += `<div class="block"><h4>Still to build</h4><div class="cards">${left.map(cardHTML).join('')}</div></div>`;
+    }
+
+    if (done.length) {
+      html += `<div class="block"><h4>Already built from this pool</h4><div class="done-row">${done.map(i =>
+        `<button type="button" class="done-chip" data-unmark="${i.id}" title="Mark ${esc(i.name)} as not built">${img(i.id, 'ic-s')}${esc(i.name)} <span class="x" aria-hidden="true">✕</span></button>`).join('')}</div></div>`;
+    }
+    $('#plan').innerHTML = html;
+  }
+
+  function render() { renderBuilt(); renderHeroes(); renderPlan(); }
+
+  // ---- toast with undo ----
+  let toastTimer = null;
+  let undoFn = null;
+  function toast(msg, undo) {
+    const t = $('#toast');
+    t.querySelector('.t-msg').textContent = msg;
+    t.querySelector('.t-undo').hidden = !undo;
+    undoFn = undo || null;
+    t.hidden = false;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { t.hidden = true; undoFn = null; }, 6000);
+  }
+  $('#toast .t-undo').addEventListener('click', () => {
+    if (undoFn) undoFn();
+    undoFn = null;
+    $('#toast').hidden = true;
+  });
+
+  function setBuilt(next, msg) {
+    const prev = new Set(state.built);
+    state.built = next;
+    saveBuilt();
+    render();
+    if (msg) toast(msg, () => { state.built = prev; saveBuilt(); render(); });
+  }
+
+  function pickHero(h) {
+    if (!D.heroes[h]) return;
+    state.hero = h;
+    save('hero', h);
+    renderHeroes();
+    renderPlan();
+    if (window.matchMedia('(max-width: 959px)').matches) {
+      const smooth = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      $('#plan').scrollIntoView({ behavior: smooth ? 'smooth' : 'auto', block: 'start' });
+    }
+  }
+
+  // ---- events ----
+  document.addEventListener('click', e => {
+    const t = e.target.closest('button');
+    if (!t) return;
+    if (t.dataset.ant) {
+      const next = new Set(state.built);
+      if (next.has(t.dataset.ant)) next.delete(t.dataset.ant); else next.add(t.dataset.ant);
+      setBuilt(next);
+    } else if (t.dataset.hero) {
+      pickHero(t.dataset.hero);
+    } else if (t.dataset.pick) {
+      pickHero(t.dataset.pick);
+    } else if (t.dataset.needToggle) {
+      showAllNeed = !showAllNeed;
+      renderPlan();
+    } else if (t.dataset.sort) {
+      state.sort = t.dataset.sort;
+      save('sort', state.sort);
+      renderHeroes();
+    } else if (t.dataset.route) {
+      state.routes[t.dataset.route] = Number(t.dataset.k);
+      save('routes', state.routes);
+      renderPlan();
+    } else if (t.dataset.mark) {
+      const next = new Set(state.built);
+      next.add(t.dataset.mark);
+      setBuilt(next, `${ITEM[t.dataset.mark].name} marked as built.`);
+    } else if (t.dataset.unmark) {
+      const next = new Set(state.built);
+      next.delete(t.dataset.unmark);
+      setBuilt(next, `${ITEM[t.dataset.unmark].name} marked as not built.`);
+    }
+  });
+
+  document.addEventListener('toggle', e => {
+    const d = e.target;
+    if (d.id === 'built-panel') save('builtOpen', d.open);
+    else if (d.dataset && d.dataset.details) { if (d.open) openDetails.add(d.dataset.details); else openDetails.delete(d.dataset.details); }
+  }, true);
+
+  document.addEventListener('error', e => { if (e.target && e.target.tagName === 'IMG') e.target.classList.add('broken'); }, true);
+
+  $('#clear-all').addEventListener('click', () => {
+    if (!state.built.size) { toast('Nothing to clear.'); return; }
+    const n = state.built.size;
+    setBuilt(new Set(), `Cleared ${n} built antique${n === 1 ? '' : 's'}.`);
+  });
+
+  $('#copy-link').addEventListener('click', () => {
+    const url = location.origin + location.pathname + '#built=' + [...state.built].sort().join('.');
+    const out = $('#link-out');
+    const fallback = () => { out.value = url; out.hidden = false; out.focus(); out.select(); toast('Copy the link from the box below.'); };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(url).then(() => { out.hidden = true; toast('Link copied. Open it on another device to load this progress.'); }, fallback);
+    } else fallback();
+  });
+
+  // A shared progress link looks like #built=ballista.spell-prism.telescope
+  function importFromHash() {
+    const m = location.hash.match(/^#built=([a-z0-9.\-]*)$/i);
+    if (!m) return;
+    const ids = m[1].split('.').filter(id => TRACKED_IDS.has(id));
+    history.replaceState(null, '', location.pathname + location.search);
+    setBuilt(new Set(ids), `Loaded ${ids.length} built antique${ids.length === 1 ? '' : 's'} from the link.`);
+  }
+  window.addEventListener('hashchange', importFromHash);
+
+  if (load('builtOpen', true) === false) $('#built-panel').open = false;
+  render();
+  importFromHash();
+})();
+</script>
+</body>
+</html>
