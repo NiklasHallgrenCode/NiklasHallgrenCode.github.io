@@ -166,6 +166,38 @@ h4 { font-size: 11.5px; font-weight: 700; letter-spacing: .1em; text-transform: 
 
 .foot { margin-top: 28px; padding-top: 14px; border-top: 1px solid var(--line); font-size: 13px; color: var(--muted); display: grid; gap: 4px; }
 
+/* Screenshot import */
+.import { display: grid; gap: 4px; padding: 10px 12px; border: 1px dashed var(--muted); border-radius: 8px; background: var(--surface-2); font-size: 14px; }
+.import.over { border-color: var(--accent); background: var(--accent-soft); }
+.import b { font-weight: 700; }
+.import .hint { font-size: 13px; }
+.linkish { color: var(--accent); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+kbd { font-family: var(--f-mono); font-size: 12px; padding: 0 4px; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 4px; background: var(--surface); }
+#imp { width: min(760px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); padding: 0; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--ink); box-shadow: 0 16px 48px rgba(0, 0, 0, .35); }
+#imp::backdrop { background: rgba(5, 8, 10, .55); }
+.imp-wrap { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; max-height: calc(100dvh - 26px); }
+.imp-head { display: grid; gap: 4px; padding: 16px 16px 12px; border-bottom: 1px solid var(--line); }
+.imp-head .sec-head { flex-wrap: nowrap; }
+.imp-body { overflow-y: auto; padding: 12px 16px; display: grid; gap: 12px; align-content: start; }
+.imp-foot { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; padding: 12px 16px; border-top: 1px solid var(--line); }
+.imp-note { font-size: 14px; color: var(--ink-2); }
+.imp-note.warn { color: var(--ink); background: var(--accent-soft); border: 1px solid var(--accent); border-radius: 6px; padding: 6px 10px; }
+.imp-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 6px; }
+.imp-row { display: grid; grid-template-columns: auto 40px auto 40px minmax(0, 1fr); gap: 4px 8px; align-items: center; padding: 6px 8px; border: 1px solid var(--line); border-radius: 8px; }
+.imp-row.check { border-color: var(--accent); background: var(--accent-soft); }
+.imp-row.off { opacity: .55; }
+.imp-row input { width: 18px; height: 18px; margin: 0; accent-color: var(--done); }
+.imp-row img { width: 40px; height: 40px; border-radius: 50%; }
+.imp-row .ours { border-radius: 6px; }
+.imp-row .arrow { color: var(--muted); font-size: 13px; }
+.imp-text { display: grid; gap: 2px; min-width: 0; }
+.imp-name { font-weight: 600; font-size: 14px; line-height: 1.2; }
+.imp-name .pill { margin-left: 4px; vertical-align: 1px; }
+.imp-alts { font-size: 12px; color: var(--ink-2); display: flex; flex-wrap: wrap; gap: 3px; align-items: center; }
+.imp-alts button { font-size: 12px; padding: 0 6px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); cursor: pointer; line-height: 1.6; }
+.imp-alts button:hover { border-color: var(--accent); }
+.imp-busy { padding: 24px 0; text-align: center; color: var(--ink-2); }
+
 #toast {
   position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(16px + env(safe-area-inset-bottom, 0px)); z-index: 20;
   display: flex; align-items: center; gap: 12px; max-width: calc(100% - 32px); padding: 9px 10px 9px 14px; border-radius: 8px;
@@ -199,6 +231,10 @@ h4 { font-size: 11.5px; font-weight: 700; letter-spacing: .1em; text-transform: 
         </summary>
         <div class="got-body">
           <p class="hint">The achievement says it requires defeating the first boss to count.</p>
+          <div class="import" id="import-drop">
+            <p><b>Import from the game:</b> open the Collect Every Souvenir achievement, take a screenshot of its icons and paste it here with <kbd>Ctrl</kbd>+<kbd>V</kbd>, drop the image here, or <label class="linkish">choose a file<input type="file" id="import-file" accept="image/*" hidden></label>.</p>
+            <p class="hint">The screenshot is read in your browser and isn't uploaded anywhere.</p>
+          </div>
           <div class="find">
             <input type="search" id="search" placeholder="Search name, effect or hero" aria-label="Search souvenirs" autocomplete="off">
             <div class="seg" role="group" aria-label="Show">
@@ -239,9 +275,21 @@ h4 { font-size: 11.5px; font-weight: 700; letter-spacing: .1em; text-transform: 
   </footer>
 </div>
 
+<dialog id="imp" aria-labelledby="imp-title">
+  <div class="imp-wrap">
+    <div class="imp-head">
+      <div class="sec-head"><h2 id="imp-title">Screenshot import</h2><button type="button" class="btn quiet" data-imp="close">Close</button></div>
+      <p class="imp-note" id="imp-status"></p>
+    </div>
+    <div class="imp-body" id="imp-body"></div>
+    <div class="imp-foot" id="imp-foot"></div>
+  </div>
+</dialog>
+
 <div id="toast" role="status" hidden><span class="t-msg"></span><button type="button" class="t-undo" hidden>Undo</button></div>
 
 <script src="data.js"></script>
+<script src="shot.js"></script>
 <script>
 (() => {
   const D = window.MM_SOUVENIRS;
@@ -475,6 +523,112 @@ h4 { font-size: 11.5px; font-weight: 700; letter-spacing: .1em; text-transform: 
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(url).then(() => { out.hidden = true; toast('Link copied. Open it on another device to load this progress.'); }, fallback);
     } else fallback();
+  });
+
+  // ---- screenshot import ----
+  const dlg = $('#imp');
+  let imp = null; // { rows, complete, icons, colored }
+
+  function openImport() {
+    if (!dlg.open) { if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', ''); }
+  }
+  function closeImport() { imp = null; if (dlg.close) dlg.close(); else dlg.removeAttribute('open'); }
+
+  async function importImage(file) {
+    if (!file) return;
+    imp = null;
+    $('#imp-status').textContent = '';
+    $('#imp-body').innerHTML = '<p class="imp-busy">Reading the screenshot…</p>';
+    $('#imp-foot').innerHTML = '';
+    openImport();
+    let r, failed = false;
+    try { r = await window.MMShot.read(file, ALL); } catch (err) { failed = true; }
+    if (!dlg.open) return;
+    if (failed || !r.icons) {
+      $('#imp-body').innerHTML = failed
+        ? '<p class="imp-busy">That file couldn\'t be opened as an image. Paste or drop a screenshot (PNG, JPG or WebP).</p>'
+        : '<p class="imp-busy">No souvenir icons found in that image. Take the screenshot with the achievement\'s round icons in view.</p>';
+      $('#imp-foot').innerHTML = '<button type="button" class="btn" data-imp="close">Close</button>';
+      return;
+    }
+    imp = { ...r, rows: r.rows.map(x => ({ ...x, on: !!x.id })) };
+    renderImport();
+  }
+
+  function renderImport() {
+    if (!imp) return;
+    const known = imp.rows.filter(x => x.id);
+    const checks = imp.rows.filter(x => x.check).length;
+    let status = `Found ${imp.icons} icons: <b>${imp.colored}</b> in color (collected) and ${imp.gray} gray.`;
+    if (imp.colored) status += ` Recognised ${known.length}${checks ? `; ${checks} marked “check” are less certain` : ''}.`;
+    $('#imp-status').innerHTML = status;
+    const notes = [];
+    if (imp.mode === 'pictures') notes.push('The icons aren\'t in the English alphabetical order this page expects (is the game in another language?), so they were matched on pictures alone. Please look over the list.');
+    else if (!imp.complete) notes.push(`The screenshot shows ${imp.icons} of the game's icons. Matches are surest with the whole list in view, gray icons included.`);
+    if (imp.rows.some(x => !x.id)) notes.push('Icons without a match may be souvenirs this page doesn\'t list yet (the game counts 186, midwaymadness.org 184).');
+    const row = (x, i) => {
+      const s = x.id && BY_ID[x.id];
+      // Alternatives only where the match is doubtful; a wrong confident match can be unticked.
+      const alts = x.check || !x.id ? x.alts.filter(a => BY_ID[a] && a !== x.id) : [];
+      return `<li class="imp-row${x.check ? ' check' : ''}${x.on ? '' : ' off'}">
+        <input type="checkbox" data-imp-on="${i}" ${x.on ? 'checked' : ''} ${x.id ? '' : 'disabled'} aria-label="Use ${esc(s ? s.name : 'this icon')}">
+        <img src="${x.crop}" alt="" width="40" height="40">
+        <span class="arrow" aria-hidden="true">→</span>
+        ${s ? `<img class="ours" src="${esc(s.icon)}" alt="" width="40" height="40">` : '<span></span>'}
+        <span class="imp-text">
+          <span class="imp-name">${s ? esc(s.name) : 'Not recognised'}${x.check ? '<span class="pill few">Check</span>' : ''}</span>
+          ${alts.length ? `<span class="imp-alts">${s ? 'Not it?' : 'Maybe:'} ${alts.map(a => `<button type="button" data-imp-alt="${i}" data-id="${a}">${esc(BY_ID[a].name)}</button>`).join('')}</span>` : ''}
+        </span>
+      </li>`;
+    };
+    $('#imp-body').innerHTML = (notes.length ? notes.map(n => `<p class="imp-note warn">${esc(n)}</p>`).join('') : '')
+      + (imp.rows.length ? `<ul class="imp-list">${imp.rows.map(row).join('')}</ul>` : '<p class="imp-busy">No collected souvenirs in this screenshot.</p>');
+    const n = new Set(imp.rows.filter(x => x.on && x.id).map(x => x.id)).size;
+    const replace = `<button type="button" class="btn${imp.complete ? ' primary' : ''}" data-imp="replace">Replace my list with these ${n}</button>`;
+    const add = `<button type="button" class="btn${imp.complete ? '' : ' primary'}" data-imp="add"${n ? '' : ' disabled'}>Add these ${n} to my list</button>`;
+    $('#imp-foot').innerHTML = `<button type="button" class="btn quiet" data-imp="close">Cancel</button>${imp.complete ? add + replace : replace + add}`;
+  }
+
+  dlg.addEventListener('click', e => {
+    const t = e.target.closest('button, input');
+    if (!t) { if (e.target === dlg) closeImport(); return; }
+    if (t.dataset.impOn != null) {
+      imp.rows[t.dataset.impOn].on = t.checked;
+      renderImport();
+    } else if (t.dataset.impAlt != null) {
+      const x = imp.rows[t.dataset.impAlt];
+      x.alts = [x.id, ...x.alts.filter(a => a !== t.dataset.id)].filter(Boolean);
+      x.id = t.dataset.id; x.check = false; x.on = true;
+      renderImport();
+    } else if (t.dataset.imp === 'close') {
+      closeImport();
+    } else if (t.dataset.imp === 'replace' || t.dataset.imp === 'add') {
+      const picked = new Set(imp.rows.filter(x => x.on && x.id).map(x => x.id));
+      const next = t.dataset.imp === 'replace' ? picked : new Set([...state.got, ...picked]);
+      const added = [...next].filter(id => !state.got.has(id)).length;
+      const removed = [...state.got].filter(id => !next.has(id)).length;
+      closeImport();
+      setGot(next, `Imported from the screenshot: ${added} added${removed ? `, ${removed} removed` : ''}.`);
+    }
+  });
+  dlg.addEventListener('close', () => { imp = null; });
+
+  document.addEventListener('paste', e => {
+    const item = [...(e.clipboardData ? e.clipboardData.items : [])].find(i => i.kind === 'file' && i.type.startsWith('image/'));
+    if (!item) return;
+    e.preventDefault();
+    importImage(item.getAsFile());
+  });
+  $('#import-file').addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; if (f) importImage(f); });
+  const drop = $('#import-drop');
+  const hasFile = e => [...(e.dataTransfer ? e.dataTransfer.types : [])].includes('Files');
+  document.addEventListener('dragover', e => { if (hasFile(e)) { e.preventDefault(); drop.classList.add('over'); } });
+  document.addEventListener('dragleave', e => { if (!e.relatedTarget) drop.classList.remove('over'); });
+  document.addEventListener('drop', e => {
+    if (!hasFile(e)) return;
+    e.preventDefault();
+    drop.classList.remove('over');
+    importImage(e.dataTransfer.files[0]);
   });
 
   // A shared progress link looks like #got=adepts-talon.axe.ball-of-light

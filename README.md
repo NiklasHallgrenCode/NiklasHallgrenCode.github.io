@@ -10,4 +10,4 @@ Personal GitHub Pages site.
 - [De 4 clownerna och Poppe scouting](clownerna/) – the same ward map, level 1 and draft analysis for our own team, to see what opponents can read from us.
 - [De 4 clownerna och Poppe draft book](clownerna/draft-book/) – hero pools, lane combos, bans and draft plans for patch 7.41f, built from our league games, pro drafts and Divine/Immortal ranked games.
 - [Midway Antique Planner](midway-antiques/) – tick the Midway of Madness antiques you have built, pick a hero, and see the components for the antiques in that hero's pool you still need (Dota 2, patch 7.42b).
-- [Midway Souvenir Tracker](midway-souvenirs/) – tick the Midway of Madness souvenirs you have collected, pick a hero, and see which souvenirs in that hero's pool you still need for Collect Every Souvenir (Dota 2, patch 7.42b).
+- [Midway Souvenir Tracker](midway-souvenirs/) – tick the Midway of Madness souvenirs you have collected (or fill them in from a screenshot of the in-game achievement), pick a hero, and see which souvenirs in that hero's pool you still need for Collect Every Souvenir (Dota 2, patch 7.42b).
