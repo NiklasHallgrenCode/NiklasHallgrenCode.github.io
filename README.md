@@ -9,4 +9,5 @@ Personal GitHub Pages site.
 - [Banjopatrullen on 7.42](banjopatrullen/pubs-742/) – heroes, item builds and habits from Banjopatrullen's normal and ranked games since patch 7.42 came out.
 - [De 4 clownerna och Poppe scouting](clownerna/) – the same ward map, level 1 and draft analysis for our own team, to see what opponents can read from us.
 - [De 4 clownerna och Poppe draft book](clownerna/draft-book/) – hero pools, lane combos, bans and draft plans for patch 7.41f, built from our league games, pro drafts and Divine/Immortal ranked games.
-- [Midway Antique Planner](midway-antiques/) – tick the Midway of Madness antiques you have built, pick a hero, and see the components for the antiques in that hero's pool you still need (Dota 2, patch 7.42a).
+- [Midway Antique Planner](midway-antiques/) – tick the Midway of Madness antiques you have built, pick a hero, and see the components for the antiques in that hero's pool you still need (Dota 2, patch 7.42b).
+- [Midway Souvenir Tracker](midway-souvenirs/) – tick the Midway of Madness souvenirs you have collected, pick a hero, and see which souvenirs in that hero's pool you still need for Collect Every Souvenir (Dota 2, patch 7.42b).

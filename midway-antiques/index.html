@@ -51,6 +51,10 @@ h1, h2 { text-wrap: balance; }
 .eyebrow { font-size: 12px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--accent); }
 h1 { font-family: var(--f-display); font-weight: 800; font-size: clamp(38px, 6vw, 58px); line-height: .95; text-transform: uppercase; letter-spacing: .01em; }
 .lede { color: var(--ink-2); max-width: 64ch; }
+.switch { display: flex; gap: 4px; flex-wrap: wrap; }
+.switch a { font-size: 14px; font-weight: 600; padding: 4px 12px; border-radius: 999px; border: 1px solid var(--line); text-decoration: none; color: var(--ink-2); }
+.switch a:hover { border-color: var(--muted); color: var(--ink); }
+.switch a[aria-current] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
 
 .layout { display: grid; gap: 20px; grid-template-columns: minmax(0, 1fr); }
 @media (min-width: 960px) { .layout { grid-template-columns: minmax(0, 430px) minmax(0, 1fr); align-items: start; } }
@@ -107,8 +111,6 @@ h4 { font-size: 11.5px; font-weight: 700; letter-spacing: .1em; text-transform: 
 .seg button { font-size: 13px; padding: 3px 10px; background: transparent; color: var(--ink-2); border: 0; cursor: pointer; }
 .seg button + button { border-left: 1px solid var(--line); }
 .seg button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
-.hero-group { display: grid; gap: 8px; }
-.group-label { font-size: 11.5px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
 .hero-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 6px; }
 .hero {
   position: relative; display: grid; padding: 0; cursor: pointer; text-align: left; overflow: hidden;
@@ -131,6 +133,7 @@ h4 { font-size: 11.5px; font-weight: 700; letter-spacing: .1em; text-transform: 
 .plan-sub { color: var(--ink-2); font-size: 15px; display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; }
 .pill { display: inline-block; font-family: var(--f-body); font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; line-height: 1.5; padding: 0 6px; border-radius: 4px; border: 1px solid var(--line); color: var(--ink-2); white-space: nowrap; }
 .pill.tier-a { color: var(--accent); border-color: var(--accent); }
+.pill.tier-s { color: var(--accent-ink); background: var(--accent); border-color: var(--accent); }
 .block { display: grid; gap: 10px; }
 .need-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 6px; }
 .need { display: flex; gap: 8px; align-items: center; padding: 6px 8px 6px 6px; border: 1px solid var(--line); border-radius: 7px; min-width: 0; }
@@ -204,7 +207,8 @@ h4 { font-size: 11.5px; font-weight: 700; letter-spacing: .1em; text-transform: 
 <body>
 <div class="wrap">
   <header class="top">
-    <span class="eyebrow">Dota 2 · Midway of Madness · Patch 7.42a</span>
+    <span class="eyebrow">Dota 2 · Midway of Madness · Patch 7.42b</span>
+    <nav class="switch" aria-label="Midway planners"><a aria-current="page">Antiques</a><a href="../midway-souvenirs/">Souvenirs</a></nav>
     <h1>Antique Planner</h1>
     <p class="lede">Tick the antiques you have built, then pick a hero. The plan lists the components for every antique in that hero's pool that you still need to build.</p>
   </header>
@@ -218,12 +222,12 @@ h4 { font-size: 11.5px; font-weight: 700; letter-spacing: .1em; text-transform: 
             <span class="chev" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 4.5 6 8l3.5-3.5"/></svg></span>
           </div>
           <div class="progress">
-            <span class="progress-label"><b id="prog-n">0</b> / <span id="prog-total">21</span> for Build All Antiques<span id="prog-extra"></span></span>
+            <span class="progress-label"><b id="prog-n">0</b> / <span id="prog-total">22</span> for Build 22 Different Antiques<span id="prog-extra"></span></span>
             <div class="bar"><span id="prog-bar"></span></div>
           </div>
         </summary>
         <div class="built-body">
-          <p class="hint">Trident doesn't count toward the achievement.</p>
+          <p class="hint" id="built-hint"></p>
           <div class="ant-grid" id="ant-grid"></div>
           <div class="built-actions">
             <button type="button" class="btn" id="copy-link">Copy link with my progress</button>
@@ -249,7 +253,7 @@ h4 { font-size: 11.5px; font-weight: 700; letter-spacing: .1em; text-transform: 
   </div>
 
   <footer class="foot">
-    <p>Recipes, hero pools and priority tiers from <a href="https://midwaymadness.org/antiques" target="_blank" rel="noopener">midwaymadness.org/antiques</a> (patch 7.42a, updated 4 December 2026). Gold is base shop price and leaves out run discounts.</p>
+    <p>Recipes, hero pools and priority tiers from <a href="https://midwaymadness.org/antiques" target="_blank" rel="noopener">midwaymadness.org/antiques</a> (patch 7.42b, updated 10 December 2026). Gold is base shop price and leaves out run discounts.</p>
     <p>Your built antiques are saved in this browser. Use “Copy link with my progress” to move them to another device.</p>
   </footer>
 </div>
@@ -263,12 +267,13 @@ h4 { font-size: 11.5px; font-weight: 700; letter-spacing: .1em; text-transform: 
   const M = D.materials;
   const ITEMS = D.items;
   const ITEM = Object.fromEntries(ITEMS.map(i => [i.id, i]));
-  // The 22 antiques that sit in hero pools; the five upgrade steps (Enchanted Quiver etc.) only appear inside recipes.
-  const TRACKED = ITEMS.filter(i => !i.inherited).sort((a, b) => a.name.localeCompare(b.name));
+  // The 26 antiques that count for the achievement: the 25 in hero pools plus Vambrace, which you build on the way to
+  // Apex or Treads of Ermacor. The other upgrade steps (Enchanted Quiver etc.) only appear inside recipes.
+  const TRACKED = ITEMS.filter(i => i.counts).sort((a, b) => a.name.localeCompare(b.name));
   const TRACKED_IDS = new Set(TRACKED.map(i => i.id));
-  const NOT_COUNTED = new Set(['trident']);
-  const COUNTED_TOTAL = TRACKED.filter(i => !NOT_COUNTED.has(i.id)).length;
-  const FUTURE = new Set(D.futureHeroes);
+  const TARGET = D.achievement.target;
+  const ELIGIBLE = TRACKED.length;
+  const builtInto = it => it.upgradesInto.map(u => ITEM[u] && ITEM[u].name).filter(Boolean);
   const HERO_IMG = id => `https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/${id}.png`;
   const RECIPE_IMG = 'https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/items/recipe.png';
   const CHECK = '<svg viewBox="0 0 12 12" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 6.5l2.2 2.2 4.8-5"/></svg>';
@@ -316,17 +321,22 @@ h4 { font-size: 11.5px; font-weight: 700; letter-spacing: .1em; text-transform: 
 
   // ---- rendering ----
   function renderBuilt() {
-    const counted = TRACKED.filter(i => !NOT_COUNTED.has(i.id) && state.built.has(i.id)).length;
+    const counted = TRACKED.filter(i => state.built.has(i.id)).length;
     $('#prog-n').textContent = counted;
-    $('#prog-total').textContent = COUNTED_TOTAL;
-    $('#prog-extra').textContent = state.built.has('trident') ? ' · Trident built too' : '';
-    $('#prog-bar').style.width = (counted / COUNTED_TOTAL * 100) + '%';
-    $('#ant-grid').innerHTML = TRACKED.map(i => `
-      <button type="button" class="ant-tile" data-ant="${i.id}" aria-pressed="${state.built.has(i.id)}" title="${esc(i.heroes.length + ' heroes: ' + heroList(i))}">
+    $('#prog-total').textContent = TARGET;
+    $('#prog-extra').textContent = counted >= TARGET ? ' · achievement done' : '';
+    $('#prog-bar').style.width = (Math.min(counted, TARGET) / TARGET * 100) + '%';
+    $('#built-hint').textContent = `Any ${TARGET} of these ${ELIGIBLE} complete the achievement. Vambrace counts too; you build it on the way to Apex or Treads of Ermacor.`;
+    $('#ant-grid').innerHTML = TRACKED.map(i => {
+      const inside = !i.heroes.length && builtInto(i).length ? builtInto(i) : null;
+      const title = inside ? 'Built as a step toward ' + inside.join(' or ') : i.heroes.length + ' heroes: ' + heroList(i);
+      return `
+      <button type="button" class="ant-tile" data-ant="${i.id}" aria-pressed="${state.built.has(i.id)}" title="${esc(title)}">
         ${img(i.id, 'ic')}
-        <span class="aname">${esc(i.name)}${NOT_COUNTED.has(i.id) ? '<span class="note">Not counted</span>' : ''}</span>
+        <span class="aname">${esc(i.name)}${inside ? `<span class="note">Part of ${esc(inside.join(', '))}</span>` : ''}</span>
         <span class="tick" aria-hidden="true">${CHECK}</span>
-      </button>`).join('');
+      </button>`;
+    }).join('');
   }
 
   function heroTile(h) {
@@ -342,15 +352,12 @@ h4 { font-size: 11.5px; font-weight: 700; letter-spacing: .1em; text-transform: 
   function renderHeroes() {
     document.querySelectorAll('[data-sort]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.sort === state.sort)));
     const order = D.heroOrder;
-    const groups = [['Available now', order.filter(h => !FUTURE.has(h))], ['Chapter 2 heroes', order.filter(h => FUTURE.has(h))]];
-    $('#hero-groups').innerHTML = groups.map(([label, list]) => {
-      const hs = state.sort === 'left' ? [...list].sort((a, b) => leftFor(b).length - leftFor(a).length || order.indexOf(a) - order.indexOf(b)) : list;
-      return `<div class="hero-group"><h3 class="group-label">${label}</h3><div class="hero-grid">${hs.map(heroTile).join('')}</div></div>`;
-    }).join('');
+    const hs = state.sort === 'left' ? [...order].sort((a, b) => leftFor(b).length - leftFor(a).length || order.indexOf(a) - order.indexOf(b)) : order;
+    $('#hero-groups').innerHTML = `<div class="hero-grid">${hs.map(heroTile).join('')}</div>`;
   }
 
   function compChip(id, q) {
-    const antique = ITEM[id] ? '<span class="tag">Antique</span>' : '';
+    const antique = ITEM[id] ? `<span class="tag">${ITEM[id].counts ? 'Antique · counts' : 'Antique'}</span>` : '';
     return `<span class="comp">${img(id, 'ic')}<span class="comp-text"><span class="c-name">${esc(nameOf(id))}${qtyTag(q)}${antique}</span><span class="c-cost">${fmt(costOf(id))} gold${q > 1 ? ' each' : ''}</span></span></span>`;
   }
 
@@ -382,7 +389,7 @@ h4 { font-size: 11.5px; font-weight: 700; letter-spacing: .1em; text-transform: 
     return `<article class="card" id="card-${it.id}">
       <div class="card-head">${img(it.id, 'ic-l')}
         <div class="card-title">
-          <h3>${esc(it.name)} <span class="pill${it.tier === 'A' ? ' tier-a' : ''}" title="Priority tier from midwaymadness.org">Tier ${esc(it.tier)}</span>${NOT_COUNTED.has(it.id) ? '<span class="pill">Not counted</span>' : ''}</h3>
+          <h3>${esc(it.name)} <span class="pill${it.tier === 'S' ? ' tier-s' : it.tier === 'A' ? ' tier-a' : ''}" title="Priority tier from midwaymadness.org">Tier ${esc(it.tier)}</span></h3>
           <p>${esc(it.summary)}</p>
         </div>
       </div>
@@ -406,13 +413,13 @@ h4 { font-size: 11.5px; font-weight: 700; letter-spacing: .1em; text-transform: 
   function renderPlan() {
     const h = state.hero;
     const pool = poolFor(h);
-    const tierRank = t => (t === 'A' ? 0 : 1);
+    const tierRank = t => ({ S: 0, A: 1 }[t] ?? 2);
     const left = pool.filter(i => !state.built.has(i.id)).sort((a, b) => tierRank(a.tier) - tierRank(b.tier) || a.name.localeCompare(b.name));
     const done = pool.filter(i => state.built.has(i.id));
 
     let html = `<div class="plan-head"><img src="${HERO_IMG(h)}" alt="" width="256" height="144">
       <div><h2>${esc(D.heroes[h])}</h2>
-      <p class="plan-sub"><span>${left.length ? `<b>${left.length}</b> of ${pool.length} antiques left to build` : `All ${pool.length} antiques built`}</span>${FUTURE.has(h) ? '<span class="pill">Chapter 2</span>' : ''}</p></div></div>`;
+      <p class="plan-sub"><span>${left.length ? `<b>${left.length}</b> of ${pool.length} antiques left to build` : `All ${pool.length} antiques built`}</span></p></div></div>`;
 
     if (!left.length) {
       const best = D.heroOrder.filter(x => x !== h).map(x => [x, leftFor(x).length]).filter(([, n]) => n > 0)

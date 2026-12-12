@@ -1,0 +1,496 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="darkreader-lock">
+<title>Midway Souvenir Tracker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800&family=IBM+Plex+Mono:wght@400;500;600&family=Source+Sans+3:wght@400;600;700&display=swap">
+<style>
+/* Layout: two columns on wide screens (your collected souvenirs and the hero picker left, the hero's missing souvenirs right); one column on phones. */
+:root {
+  --bg: #f1f3f4; --surface: #fbfcfc; --surface-2: #e7ebed; --ink: #13191e; --ink-2: #46515b; --muted: #727e88; --line: #d6dce0;
+  --accent: #8a5d0c; --accent-soft: #f4e8cc; --accent-ink: #ffffff;
+  --done: #2b7a46; --done-soft: #ddefe3; --done-ink: #ffffff;
+  --badge-bg: rgba(8, 10, 12, .74); --badge-ink: #ffffff;
+  --f-display: "Big Shoulders Display", "Arial Narrow", "Roboto Condensed", Impact, sans-serif;
+  --f-body: "Source Sans 3", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0d1114; --surface: #151a1e; --surface-2: #1e252b; --ink: #e7ebee; --ink-2: #b2bcc5; --muted: #87929c; --line: #2a333b;
+    --accent: #e3b350; --accent-soft: #3a2e14; --accent-ink: #1a1305;
+    --done: #5cbf82; --done-soft: #16301f; --done-ink: #08170d;
+    color-scheme: dark;
+  }
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  background: var(--bg); color: var(--ink); font-family: var(--f-body); font-size: 16px; line-height: 1.5;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 0 56px;
+}
+[hidden] { display: none !important; }
+img { max-width: 100%; }
+img.broken { visibility: hidden; }
+button, input { font: inherit; color: inherit; }
+a { color: inherit; text-underline-offset: 3px; text-decoration-color: var(--line); }
+a:hover { text-decoration-color: var(--accent); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+h1, h2, h3, h4, p { margin: 0; }
+h1, h2 { text-wrap: balance; }
+
+.wrap { max-width: 1240px; margin: 0 auto; }
+.top { padding-block: 28px 20px; display: grid; gap: 8px; border-bottom: 1px solid var(--line); margin-bottom: 20px; }
+.eyebrow { font-size: 12px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--accent); }
+h1 { font-family: var(--f-display); font-weight: 800; font-size: clamp(38px, 6vw, 58px); line-height: .95; text-transform: uppercase; letter-spacing: .01em; }
+.lede { color: var(--ink-2); max-width: 64ch; }
+.switch { display: flex; gap: 4px; flex-wrap: wrap; }
+.switch a { font-size: 14px; font-weight: 600; padding: 4px 12px; border-radius: 999px; border: 1px solid var(--line); text-decoration: none; color: var(--ink-2); }
+.switch a:hover { border-color: var(--muted); color: var(--ink); }
+.switch a[aria-current] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+
+.layout { display: grid; gap: 20px; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 960px) { .layout { grid-template-columns: minmax(0, 430px) minmax(0, 1fr); align-items: start; } }
+.col { display: grid; gap: 20px; min-width: 0; }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px; display: grid; gap: 14px; min-width: 0; }
+h2 { font-family: var(--f-display); font-weight: 700; font-size: 25px; line-height: 1.05; text-transform: uppercase; letter-spacing: .02em; }
+h4 { font-size: 11.5px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.sec-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; }
+.hint { font-size: 14px; color: var(--ink-2); }
+
+/* Collected souvenirs */
+#got-panel > summary { list-style: none; cursor: pointer; display: grid; gap: 10px; }
+#got-panel > summary::-webkit-details-marker { display: none; }
+#got-panel[open] > summary { margin-bottom: 14px; }
+.summary-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.chev { width: 26px; height: 26px; display: grid; place-items: center; border-radius: 6px; border: 1px solid var(--line); color: var(--ink-2); flex: none; transition: transform .2s; }
+.chev svg { width: 12px; height: 12px; }
+#got-panel[open] .chev { transform: rotate(180deg); }
+.progress { display: grid; gap: 6px; }
+.progress-label { font-family: var(--f-mono); font-size: 13px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.progress-label b { color: var(--ink); font-size: 16px; font-weight: 600; }
+.bar { height: 6px; background: var(--surface-2); border-radius: 3px; overflow: hidden; }
+.bar > span { display: block; height: 100%; width: 0; background: var(--done); border-radius: 3px; transition: width .3s ease; }
+.got-body { display: grid; gap: 10px; }
+.find { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.find input { flex: 1 1 180px; min-width: 0; padding: 6px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); font-size: 14px; }
+.find input::placeholder { color: var(--muted); }
+.sv-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 6px; align-content: start;
+  max-height: 360px; overflow-y: auto; overscroll-behavior: contain; padding: 2px 4px 2px 0;
+}
+.sv-tile {
+  display: flex; align-items: center; gap: 8px; min-width: 0; padding: 4px 8px 4px 4px; text-align: left; cursor: pointer;
+  border: 1px solid var(--line); border-radius: 7px; background: var(--surface); font-size: 13.5px; line-height: 1.2;
+}
+.sv-tile:hover { border-color: var(--muted); }
+.sv-tile .ic { width: 28px; height: 28px; border-radius: 4px; flex: none; filter: grayscale(.9); opacity: .6; }
+.sv-tile .sname { flex: 1; min-width: 0; font-weight: 600; }
+.tick { width: 18px; height: 18px; border-radius: 50%; border: 1.5px solid var(--line); flex: none; display: grid; place-items: center; }
+.tick svg { width: 11px; height: 11px; stroke: var(--done-ink); opacity: 0; }
+.sv-tile[aria-pressed="true"] { background: var(--done-soft); border-color: var(--done); }
+.sv-tile[aria-pressed="true"] .ic { filter: none; opacity: 1; }
+.sv-tile[aria-pressed="true"] .tick { background: var(--done); border-color: var(--done); }
+.sv-tile[aria-pressed="true"] .tick svg { opacity: 1; }
+.no-match { font-size: 14px; color: var(--muted); padding: 6px 2px; }
+.got-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+#link-out { width: 100%; font-family: var(--f-mono); font-size: 12px; padding: 6px 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface-2); color: var(--ink); }
+
+/* Buttons */
+.btn { font-size: 14px; font-weight: 600; padding: 6px 12px; border-radius: 6px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; line-height: 1.3; }
+.btn:hover { border-color: var(--muted); }
+.btn.primary { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.btn.primary:hover { opacity: .88; }
+.btn.quiet { border-color: transparent; background: transparent; color: var(--ink-2); }
+.btn.quiet:hover { color: var(--ink); border-color: var(--line); }
+
+/* Segmented controls and hero picker */
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; flex: none; }
+.seg button { font-size: 13px; padding: 3px 10px; background: transparent; color: var(--ink-2); border: 0; cursor: pointer; }
+.seg button + button { border-left: 1px solid var(--line); }
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+.hero-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 6px; }
+.hero {
+  position: relative; display: grid; padding: 0; cursor: pointer; text-align: left; overflow: hidden;
+  border: 1px solid var(--line); border-radius: 7px; background: var(--surface-2);
+}
+.hero:hover { border-color: var(--muted); }
+.hero img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; }
+.hero.all-got img { filter: grayscale(.7); opacity: .6; }
+.hname { font-size: 12.5px; font-weight: 600; padding: 3px 6px 4px; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.left { position: absolute; top: 4px; right: 4px; font-family: var(--f-mono); font-size: 11px; font-weight: 500; line-height: 1.4; padding: 0 5px; border-radius: 4px; background: var(--badge-bg); color: var(--badge-ink); }
+.left.zero { background: var(--done); color: var(--done-ink); }
+.excl-left { position: absolute; top: 4px; left: 4px; font-family: var(--f-mono); font-size: 11px; font-weight: 600; line-height: 1.4; padding: 0 5px; border-radius: 4px; background: var(--accent); color: var(--accent-ink); }
+.hero[aria-pressed="true"] { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.hero[aria-pressed="true"] .hname { background: var(--accent); color: var(--accent-ink); }
+.legend { font-size: 13px; color: var(--ink-2); display: flex; align-items: center; gap: 6px; }
+.legend .excl-left { position: static; }
+
+/* Plan */
+#plan { scroll-margin-top: 12px; }
+.plan-head { display: flex; gap: 14px; align-items: center; }
+.plan-head img { width: 116px; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 6px; flex: none; background: var(--surface-2); }
+.plan-head h2 { font-size: clamp(30px, 4vw, 40px); }
+.plan-sub { color: var(--ink-2); font-size: 15px; display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; }
+.block { display: grid; gap: 10px; }
+.block-head { display: grid; gap: 2px; }
+.pill { display: inline-block; font-family: var(--f-body); font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; line-height: 1.5; padding: 0 6px; border-radius: 4px; border: 1px solid var(--line); color: var(--ink-2); white-space: nowrap; }
+.pill.few { color: var(--accent); border-color: var(--accent); }
+.pill.only { color: var(--accent-ink); background: var(--accent); border-color: var(--accent); }
+.sv-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 8px; }
+.sv {
+  display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 4px 10px; align-items: start;
+  border: 1px solid var(--line); border-radius: 10px; padding: 10px; background: var(--surface); min-width: 0;
+}
+.sv.exclusive { border-color: var(--accent); background: var(--accent-soft); }
+.sv .sv-ic { width: 44px; height: 44px; border-radius: 6px; grid-row: span 2; }
+.sv-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; min-width: 0; }
+.sv-name { font-size: 16px; line-height: 1.25; }
+.sv-sum { font-size: 13.5px; color: var(--ink-2); line-height: 1.35; }
+.sv-meta { display: flex; flex-wrap: wrap; gap: 4px 6px; align-items: center; grid-column: 2; }
+.sv .btn { font-size: 13px; padding: 3px 10px; flex: none; }
+.done-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.done-chip { display: inline-flex; align-items: center; gap: 6px; padding: 3px 8px 3px 3px; border-radius: 6px; border: 1px solid var(--done); background: var(--done-soft); font-size: 13px; font-weight: 600; cursor: pointer; }
+.done-chip .ic-s { width: 22px; height: 22px; border-radius: 3px; }
+.done-chip .x { color: var(--ink-2); font-weight: 400; }
+.empty { display: grid; gap: 10px; padding: 18px; border: 1px dashed var(--line); border-radius: 10px; }
+.empty .big { font-size: 18px; font-weight: 600; }
+.pick-row { display: flex; flex-wrap: wrap; gap: 6px; }
+
+.foot { margin-top: 28px; padding-top: 14px; border-top: 1px solid var(--line); font-size: 13px; color: var(--muted); display: grid; gap: 4px; }
+
+#toast {
+  position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(16px + env(safe-area-inset-bottom, 0px)); z-index: 20;
+  display: flex; align-items: center; gap: 12px; max-width: calc(100% - 32px); padding: 9px 10px 9px 14px; border-radius: 8px;
+  background: var(--ink); color: var(--bg); font-size: 14px; box-shadow: 0 6px 24px rgba(0, 0, 0, .25);
+}
+#toast .t-undo { background: transparent; border: 1px solid currentColor; color: inherit; border-radius: 5px; padding: 2px 10px; font-weight: 600; cursor: pointer; }
+@media (prefers-reduced-motion: reduce) { .bar > span, .chev { transition: none; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <span class="eyebrow">Dota 2 · Midway of Madness · Patch 7.42b</span>
+    <nav class="switch" aria-label="Midway planners"><a href="../midway-antiques/">Antiques</a><a aria-current="page">Souvenirs</a></nav>
+    <h1>Souvenir Tracker</h1>
+    <p class="lede">Tick the souvenirs you have collected, then pick a hero. The list shows every souvenir that hero can find that you still need, starting with the ones only that hero can get.</p>
+  </header>
+
+  <div class="layout">
+    <div class="col">
+      <details class="panel" id="got-panel" open>
+        <summary>
+          <div class="summary-row">
+            <h2>Souvenirs you've collected</h2>
+            <span class="chev" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 4.5 6 8l3.5-3.5"/></svg></span>
+          </div>
+          <div class="progress">
+            <span class="progress-label"><b id="prog-n">0</b> / <span id="prog-total">184</span> for Collect Every Souvenir<span id="prog-extra"></span></span>
+            <div class="bar"><span id="prog-bar"></span></div>
+          </div>
+        </summary>
+        <div class="got-body">
+          <p class="hint">The achievement says it requires defeating the first boss to count.</p>
+          <div class="find">
+            <input type="search" id="search" placeholder="Search name, effect or hero" aria-label="Search souvenirs" autocomplete="off">
+            <div class="seg" role="group" aria-label="Show">
+              <button type="button" data-filter="all" aria-pressed="true">All</button>
+              <button type="button" data-filter="missing" aria-pressed="false">Missing</button>
+              <button type="button" data-filter="got" aria-pressed="false">Collected</button>
+            </div>
+          </div>
+          <div class="sv-grid" id="sv-grid"></div>
+          <div class="got-actions">
+            <button type="button" class="btn" id="copy-link">Copy link with my progress</button>
+            <button type="button" class="btn quiet" id="clear-all">Clear all</button>
+          </div>
+          <input type="text" id="link-out" readonly hidden aria-label="Link with your progress">
+        </div>
+      </details>
+
+      <section class="panel" aria-labelledby="hero-h">
+        <div class="sec-head">
+          <h2 id="hero-h">Pick a hero</h2>
+          <div class="seg" role="group" aria-label="Hero order">
+            <button type="button" data-sort="game" aria-pressed="true">Game order</button>
+            <button type="button" data-sort="left" aria-pressed="false">Most left</button>
+            <button type="button" data-sort="excl" aria-pressed="false">Most exclusive</button>
+          </div>
+        </div>
+        <p class="legend"><span class="excl-left">2</span> exclusive souvenirs left, which only that hero can get</p>
+        <div id="hero-grid" class="hero-grid"></div>
+      </section>
+    </div>
+
+    <section class="panel" id="plan" aria-live="polite"></section>
+  </div>
+
+  <footer class="foot">
+    <p>Souvenirs and hero pools from <a href="https://midwaymadness.org/souvenirs" target="_blank" rel="noopener">midwaymadness.org/souvenirs</a> (patch 7.42b, updated 10 December 2026). The flex pool is what that site lists as each hero's flex souvenirs.</p>
+    <p>Your collected souvenirs are saved in this browser. Use “Copy link with my progress” to move them to another device.</p>
+  </footer>
+</div>
+
+<div id="toast" role="status" hidden><span class="t-msg"></span><button type="button" class="t-undo" hidden>Undo</button></div>
+
+<script src="data.js"></script>
+<script>
+(() => {
+  const D = window.MM_SOUVENIRS;
+  const ALL = D.souvenirs;
+  const BY_ID = Object.fromEntries(ALL.map(s => [s.id, s]));
+  const IDS = new Set(ALL.map(s => s.id));
+  const HERO_IMG = id => `https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/${id}.png`;
+  const CHECK = '<svg viewBox="0 0 12 12" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 6.5l2.2 2.2 4.8-5"/></svg>';
+
+  const $ = s => document.querySelector(s);
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const heroName = h => D.heroes[h] || h;
+  const img = (s, cls, size) => `<img class="${cls}" src="${esc(s.icon)}" alt="" loading="lazy" width="${size}" height="${size}">`;
+
+  // Every hero that can find a souvenir, main and flex pools together.
+  for (const s of ALL) {
+    s.reach = [...new Set([...s.main, ...s.flex])].filter(h => D.heroes[h]);
+    s.who = s.reach.map(heroName).sort().join(', ');
+    s.text = (s.name + ' ' + s.summary + ' ' + s.category + ' ' + s.who).toLowerCase();
+  }
+
+  // ---- saved state (this browser only) ----
+  const KEY = 'midway-souvenirs:';
+  const load = (k, f) => { try { const v = localStorage.getItem(KEY + k); return v == null ? f : JSON.parse(v); } catch { return f; } };
+  const save = (k, v) => { try { localStorage.setItem(KEY + k, JSON.stringify(v)); } catch { /* storage blocked: keep working for this visit */ } };
+  const antiqueHero = (() => { try { return JSON.parse(localStorage.getItem('midway-antiques:hero')); } catch { return null; } })();
+
+  const state = {
+    got: new Set((load('got', []) || []).filter(id => IDS.has(id))),
+    hero: load('hero', null) || antiqueHero,
+    sort: ['game', 'left', 'excl'].includes(load('sort', 'game')) ? load('sort', 'game') : 'game',
+    filter: ['all', 'missing', 'got'].includes(load('filter', 'all')) ? load('filter', 'all') : 'all',
+    query: '',
+  };
+  if (!D.heroes[state.hero]) state.hero = D.heroOrder[0];
+  const saveGot = () => save('got', [...state.got]);
+
+  // ---- hero pools ----
+  const exclusiveFor = h => ALL.filter(s => s.type === 'exclusive' && s.main.includes(h));
+  const sharedFor = h => ALL.filter(s => s.type === 'shared' && s.main.includes(h));
+  const flexFor = h => ALL.filter(s => s.flex.includes(h) && !s.main.includes(h));
+  const poolFor = h => [...exclusiveFor(h), ...sharedFor(h), ...flexFor(h)];
+  const missing = list => list.filter(s => !state.got.has(s.id));
+  const leftFor = h => missing(poolFor(h)).length;
+  const exclLeftFor = h => missing(exclusiveFor(h)).length;
+  const byReach = (a, b) => a.reach.length - b.reach.length || a.name.localeCompare(b.name);
+
+  // ---- rendering ----
+  function renderGot() {
+    const n = state.got.size;
+    $('#prog-n').textContent = n;
+    $('#prog-total').textContent = ALL.length;
+    $('#prog-extra').textContent = n === ALL.length ? ' · achievement done' : '';
+    $('#prog-bar').style.width = (n / ALL.length * 100) + '%';
+    document.querySelectorAll('[data-filter]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.filter === state.filter)));
+    const q = state.query.trim().toLowerCase();
+    const list = ALL.filter(s => (state.filter === 'all' || (state.filter === 'got') === state.got.has(s.id)) && (!q || s.text.includes(q)));
+    $('#sv-grid').innerHTML = list.length
+      ? list.map(s => `
+        <button type="button" class="sv-tile" data-sv="${s.id}" aria-pressed="${state.got.has(s.id)}" title="${esc(s.summary + '\n\n' + (s.type === 'exclusive' ? 'Only ' : s.reach.length + ' heroes: ') + s.who)}">
+          ${img(s, 'ic', 64)}
+          <span class="sname">${esc(s.name)}</span>
+          <span class="tick" aria-hidden="true">${CHECK}</span>
+        </button>`).join('')
+      : `<p class="no-match">${state.filter === 'got' && !n ? 'Nothing collected yet.' : state.filter === 'missing' && n === ALL.length ? 'Nothing missing. Every souvenir is collected.' : 'No souvenirs match.'}</p>`;
+  }
+
+  function heroTile(h) {
+    const total = poolFor(h).length;
+    const left = leftFor(h);
+    const excl = exclLeftFor(h);
+    return `<button type="button" class="hero${left ? '' : ' all-got'}" data-hero="${h}" aria-pressed="${state.hero === h}" aria-label="${esc(heroName(h))}: ${left} of ${total} souvenirs left, ${excl} exclusive">
+      <img src="${HERO_IMG(h)}" alt="" loading="lazy" width="256" height="144">
+      <span class="hname">${esc(heroName(h))}</span>
+      ${excl ? `<span class="excl-left" aria-hidden="true">${excl}</span>` : ''}
+      <span class="left${left ? '' : ' zero'}" aria-hidden="true">${left ? left + ' left' : 'all done'}</span>
+    </button>`;
+  }
+
+  function renderHeroes() {
+    document.querySelectorAll('[data-sort]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.sort === state.sort)));
+    const order = D.heroOrder;
+    const idx = h => order.indexOf(h);
+    let hs = order;
+    if (state.sort === 'left') hs = [...order].sort((a, b) => leftFor(b) - leftFor(a) || idx(a) - idx(b));
+    if (state.sort === 'excl') hs = [...order].sort((a, b) => exclLeftFor(b) - exclLeftFor(a) || leftFor(b) - leftFor(a) || idx(a) - idx(b));
+    $('#hero-grid').innerHTML = hs.map(heroTile).join('');
+  }
+
+  function whoPill(s, h) {
+    if (s.type === 'exclusive') return `<span class="pill only">Only ${esc(heroName(h))}</span>`;
+    const n = s.reach.length;
+    return `<span class="pill${n <= 3 ? ' few' : ''}" title="${esc(s.who)}">${n === D.heroOrder.length ? 'All heroes' : n + ' heroes'}</span>`;
+  }
+
+  const svCard = (s, h) => `<article class="sv${s.type === 'exclusive' ? ' exclusive' : ''}">
+      ${img(s, 'sv-ic', 64)}
+      <div class="sv-top"><h3 class="sv-name">${esc(s.name)}</h3><button type="button" class="btn primary" data-got="${s.id}">Got it</button></div>
+      <p class="sv-sum">${esc(s.summary)}</p>
+      <p class="sv-meta">${whoPill(s, h)}<span class="pill">${esc(s.category)}</span></p>
+    </article>`;
+
+  function group(title, hint, list, h) {
+    if (!list.length) return '';
+    return `<div class="block"><div class="block-head"><h4>${title} · ${list.length}</h4>${hint ? `<p class="hint">${hint}</p>` : ''}</div>
+      <div class="sv-list">${list.map(s => svCard(s, h)).join('')}</div></div>`;
+  }
+
+  function renderPlan() {
+    const h = state.hero;
+    const name = esc(heroName(h));
+    const pool = poolFor(h);
+    const excl = missing(exclusiveFor(h));
+    const shared = missing(sharedFor(h)).sort(byReach);
+    const flex = missing(flexFor(h)).sort(byReach);
+    const left = excl.length + shared.length + flex.length;
+    const done = pool.filter(s => state.got.has(s.id));
+
+    let html = `<div class="plan-head"><img src="${HERO_IMG(h)}" alt="" width="256" height="144">
+      <div><h2>${name}</h2>
+      <p class="plan-sub"><span>${left ? `<b>${left}</b> of ${pool.length} souvenirs left` : `All ${pool.length} souvenirs collected`}</span>${excl.length ? `<span>${excl.length} only ${name} can get</span>` : ''}</p></div></div>`;
+
+    if (!left) {
+      const best = D.heroOrder.filter(x => x !== h).map(x => [x, leftFor(x), exclLeftFor(x)]).filter(([, n]) => n > 0)
+        .sort((a, b) => b[2] - a[2] || b[1] - a[1]).slice(0, 4);
+      html += `<div class="empty"><p class="big">Every souvenir in ${name}'s pool is collected.</p>${best.length
+        ? `<p class="hint">Heroes with the most exclusive souvenirs left:</p><div class="pick-row">${best.map(([x, n, e]) => `<button type="button" class="btn" data-pick="${x}">${esc(heroName(x))} · ${e ? e + ' exclusive, ' : ''}${n} left</button>`).join('')}</div>`
+        : '<p class="hint">That was the last one. You have collected every souvenir.</p>'}</div>`;
+    } else {
+      html += group(`Only ${name} can get these`, '', excl, h);
+      html += group('Shared, main pool', 'Fewest heroes first: the top ones are the hardest to find on other heroes.', shared, h);
+      html += group('Shared, flex pool', `Also in ${name}'s pool, listed as flex souvenirs.`, flex, h);
+    }
+
+    if (done.length) {
+      html += `<div class="block"><h4>Already collected from this pool · ${done.length}</h4><div class="done-row">${done.map(s =>
+        `<button type="button" class="done-chip" data-unget="${s.id}" title="Mark ${esc(s.name)} as not collected">${img(s, 'ic-s', 64)}${esc(s.name)} <span class="x" aria-hidden="true">✕</span></button>`).join('')}</div></div>`;
+    }
+    $('#plan').innerHTML = html;
+  }
+
+  function render() { renderGot(); renderHeroes(); renderPlan(); }
+
+  // ---- toast with undo ----
+  let toastTimer = null;
+  let undoFn = null;
+  function toast(msg, undo) {
+    const t = $('#toast');
+    t.querySelector('.t-msg').textContent = msg;
+    t.querySelector('.t-undo').hidden = !undo;
+    undoFn = undo || null;
+    t.hidden = false;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { t.hidden = true; undoFn = null; }, 6000);
+  }
+  $('#toast .t-undo').addEventListener('click', () => {
+    if (undoFn) undoFn();
+    undoFn = null;
+    $('#toast').hidden = true;
+  });
+
+  function setGot(next, msg) {
+    const prev = new Set(state.got);
+    state.got = next;
+    saveGot();
+    render();
+    if (msg) toast(msg, () => { state.got = prev; saveGot(); render(); });
+  }
+
+  function pickHero(h) {
+    if (!D.heroes[h]) return;
+    state.hero = h;
+    save('hero', h);
+    renderHeroes();
+    renderPlan();
+    if (window.matchMedia('(max-width: 959px)').matches) {
+      const smooth = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      $('#plan').scrollIntoView({ behavior: smooth ? 'smooth' : 'auto', block: 'start' });
+    }
+  }
+
+  // ---- events ----
+  document.addEventListener('click', e => {
+    const t = e.target.closest('button');
+    if (!t) return;
+    if (t.dataset.sv) {
+      const next = new Set(state.got);
+      if (next.has(t.dataset.sv)) next.delete(t.dataset.sv); else next.add(t.dataset.sv);
+      setGot(next);
+    } else if (t.dataset.hero) {
+      pickHero(t.dataset.hero);
+    } else if (t.dataset.pick) {
+      pickHero(t.dataset.pick);
+    } else if (t.dataset.sort) {
+      state.sort = t.dataset.sort;
+      save('sort', state.sort);
+      renderHeroes();
+    } else if (t.dataset.filter) {
+      state.filter = t.dataset.filter;
+      save('filter', state.filter);
+      renderGot();
+    } else if (t.dataset.got) {
+      const next = new Set(state.got);
+      next.add(t.dataset.got);
+      setGot(next, `${BY_ID[t.dataset.got].name} marked as collected.`);
+    } else if (t.dataset.unget) {
+      const next = new Set(state.got);
+      next.delete(t.dataset.unget);
+      setGot(next, `${BY_ID[t.dataset.unget].name} marked as not collected.`);
+    }
+  });
+
+  $('#search').addEventListener('input', e => { state.query = e.target.value; renderGot(); });
+
+  document.addEventListener('toggle', e => {
+    if (e.target.id === 'got-panel') save('gotOpen', e.target.open);
+  }, true);
+
+  document.addEventListener('error', e => { if (e.target && e.target.tagName === 'IMG') e.target.classList.add('broken'); }, true);
+
+  $('#clear-all').addEventListener('click', () => {
+    if (!state.got.size) { toast('Nothing to clear.'); return; }
+    const n = state.got.size;
+    setGot(new Set(), `Cleared ${n} collected souvenir${n === 1 ? '' : 's'}.`);
+  });
+
+  $('#copy-link').addEventListener('click', () => {
+    const url = location.origin + location.pathname + '#got=' + [...state.got].sort().join('.');
+    const out = $('#link-out');
+    const fallback = () => { out.value = url; out.hidden = false; out.focus(); out.select(); toast('Copy the link from the box below.'); };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(url).then(() => { out.hidden = true; toast('Link copied. Open it on another device to load this progress.'); }, fallback);
+    } else fallback();
+  });
+
+  // A shared progress link looks like #got=adepts-talon.axe.ball-of-light
+  function importFromHash() {
+    const m = location.hash.match(/^#got=([a-z0-9.\-]*)$/i);
+    if (!m) return;
+    const ids = m[1].split('.').filter(id => IDS.has(id));
+    history.replaceState(null, '', location.pathname + location.search);
+    setGot(new Set(ids), `Loaded ${ids.length} collected souvenir${ids.length === 1 ? '' : 's'} from the link.`);
+  }
+  window.addEventListener('hashchange', importFromHash);
+
+  if (load('gotOpen', true) === false) $('#got-panel').open = false;
+  render();
+  importFromHash();
+})();
+</script>
+</body>
+</html>
