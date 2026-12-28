@@ -1,153 +1,157 @@
-/* The way to a B licence: steps with rules and prices, driving skills, test days and sources. Facts checked 28 December 2026.
-   Text markup is the same as in lessons.js: *svenska*, **bold**, [link](#hash). */
+/* The way to a B licence in Swedish: steps with rules and prices, driving skills, test days and sources. Facts checked 28 December 2026.
+   Skill names follow Trafikverket's list of what the driving test can contain, where there is one.
+   Text markup is the same as in lessons.js: **bold**, [link](#hash). */
 (() => {
   const TS = 'https://www.transportstyrelsen.se/sv/vagtrafik/korkort/ta-korkort/';
   const TV = 'https://www.trafikverket.se/korkort/';
+  const SFS = 'https://www.riksdagen.se/sv/dokument-och-lagar/dokument/svensk-forfattningssamling/';
 
-  /* date: { key, label, valid: { y } | { y, note }, what } – the page works out when it runs out */
+  /* date: { key, label, y, what, again, end? } – the page works out when it runs out, y years later. again = what to do then */
   const STEPS = [
-    { id: 'eye', en: 'Get an eye test', sv: 'Synintyg', chips: ['Optician', 'Max 2 months old'],
-      body: [['ul', ['Book a driving-licence eye test with an optician.', 'Ask them to send the result straight to Transportstyrelsen. A paper certificate also works.', 'Do it just before you apply for the permit: the certificate may be at most two months old.']]],
+    { id: 'eye', sv: 'Gör en synundersökning', chips: ['Hos optiker', 'Högst 2 månader gammal'],
+      body: [['ul', ['Boka en synundersökning för körkort hos en legitimerad optiker.', 'Be optikern skicka resultatet direkt till Transportstyrelsen. Ett synintyg på papper går också bra.', 'Gör den precis innan du ansöker om körkortstillstånd. Synintyget får vara högst två månader gammalt.']]],
       links: [] },
-    { id: 'permit', en: 'Apply for a learner’s permit', sv: 'Körkortstillstånd', chips: ['Free', 'Up to 4 weeks', 'Valid 5 years'],
-      body: [['p', 'The permit is what lets you practise. Transportstyrelsen checks your health and that you are suited to drive.'],
-        ['ul', ['Apply online with an *e-legitimation*, or send in the paper form.', 'Fill in the health declaration (*hälsodeklaration*) truthfully.', 'You can apply at any age, but you may not practise until you are 16.', 'The permit can’t be extended. If it runs out, you apply again.']]],
-      date: { key: 'permit', label: 'Permit granted on', y: 5, what: 'Learner’s permit' },
-      links: [['Apply at Transportstyrelsen', TS + 'korkortstillstand/']] },
-    { id: 'team', en: 'Choose how to practise', sv: 'Trafikskola och handledare', chips: ['Supervisor: up to 4 weeks', 'Approval valid 5 years'],
-      body: [['p', 'Mix both if you can: the school teaches you new things, private practice gives you the hours.'],
-        ['h', 'Private practice'],
-        ['ul', ['Your supervisor (*handledare*) must be at least 24 and have held a licence for at least five of the last ten years.', 'They apply to be approved for **you**. Being approved for someone else is not enough.', 'In the car you need: your permit, your ID, the supervisor’s certificate, and the green sign ÖVNINGSKÖR that can be read from behind.', 'The supervisor counts as the driver: sober, rested and with no phone in the hand.']],
-        ['h', 'Driving school'],
-        ['ul', ['You only need your permit. The school also signs you up for the risk training.']],
-        ['trap', 'Older pages tell you both to take an introduction course (*introduktionsutbildning*). It was scrapped on 1 August 2026.']],
-      date: { key: 'sup', label: 'Supervisor approved on', y: 5, what: 'Supervisor’s approval' },
-      links: [['Rules for supervisors', TS + 'handledarskap-och-ovningskorning/handledare/'], ['Rules for practice driving', TS + 'handledarskap-och-ovningskorning/ovningskora/']] },
-    { id: 'theory', en: 'Learn the theory', sv: 'Teori', meter: 'theory', chips: [],
-      body: [['p', 'Read alongside the driving. A rule you used on the road yesterday is easier to remember today.'],
-        ['ul', ['Take one or two lessons a day, answer the questions and mark the lesson as learned.', 'Do the day’s cards under [Practise](#practise). They come back just before you would forget them.', 'Rule of thumb: you are ready when you have passed three mock tests in a row with some points to spare.']]],
-      go: ['#theory', 'Open the lessons'], links: [] },
-    { id: 'drive', en: 'Practise driving', sv: 'Övningskörning', meter: 'drive', chips: ['From age 16'],
-      body: [['p', 'From an empty car park to a full trial test, one new thing at a time. Tick off how far you have come and log each drive.']],
-      go: ['#drive', 'Open the driving plan'], links: [] },
-    { id: 'risk1', en: 'Take risk training, part 1', sv: 'Riskutbildning del 1, ”riskettan”', chips: ['Before the theory test', 'Valid 5 years'],
-      body: [['ul', ['About alcohol, drugs, tiredness and risky behaviour in traffic.', 'Both parts must be done before the **theory** test, not just before the driving test.', 'The organiser reports that you have done it. You don’t send in anything.', 'Each organiser sets its own price, so compare a few.']]],
-      date: { key: 'risk1', label: 'Part 1 done on', y: 5, what: 'Risk training, part 1' },
-      links: [['Find a course', 'https://listautbildare.transportstyrelsen.se/'], ['About risk training', TS + 'riskutbildning/riskutbildning-bil/']] },
-    { id: 'risk2', en: 'Take risk training, part 2', sv: 'Riskutbildning del 2, ”risktvåan”', chips: ['Skid track', 'Valid 5 years'],
-      body: [['ul', ['About speed, safety and driving on different roads and in different weather, with practice on a skid track (*halkbana*).', 'Take it late in your training, when you handle the car without thinking. You learn more from it then.', 'Check that the course is for cars. The one for motorcycles doesn’t count.']]],
-      date: { key: 'risk2', label: 'Part 2 done on', y: 5, what: 'Risk training, part 2' },
-      links: [['Find a course', 'https://listautbildare.transportstyrelsen.se/']] },
-    { id: 'book', en: 'Book both tests', sv: 'Boka prov', chips: ['1,420 kr + car 800 kr', 'You must be 18'],
-      body: [['ul', ['Book the theory test and the driving test at the same time, with two or three weeks between them. Then there is room for a second try at the theory.', 'Book a car too. Your own car is **not** allowed: it has to be Trafikverket’s car or one from a driving school.', 'No times left? Look again often, since cancelled times come back.', 'If you can’t come, cancel at least 24 hours before.']]],
-      dates: [{ key: 'ktestAt', label: 'Theory test booked for' }, { key: 'dtestAt', label: 'Driving test booked for' }],
-      links: [['Book at Trafikverket', 'https://fp.trafikverket.se/boka/#/'], ['Prices', TV + 'boka-betala-och-avboka-prov/priser/']] },
-    { id: 'ktest', en: 'Pass the theory test', sv: 'Kunskapsprov', chips: ['70 questions', '50 minutes', '52 of 65 to pass'],
-      body: [['ul', ['You can take it in English or 14 other languages. You choose when you book, and you can switch to Swedish during the test.', 'Five of the 70 questions are being tried out and don’t count. You aren’t told which ones.', 'Be there at least 30 minutes early: ID check and photo come first.', 'You see on the screen at once if you passed, and which areas you got wrong.', 'If you fail, you can try again another day.']],
-        ['key', 'A pass is valid for one year. You must pass the driving test within that time.'],
-        ['p', 'Everything to bring and remember is on the [test-day list](#drive/test).']],
-      go: ['#practise/mock', 'Take a mock test'],
-      date: { key: 'ktest', label: 'Theory test passed on', y: 1, what: 'Theory test pass' },
-      links: [['About the theory test', TV + 'ta-korkort/personbil-och-latt-lastbil/']] },
-    { id: 'dtest', en: 'Pass the driving test', sv: 'Körprov', chips: ['45 minutes', 'Town and country'],
-      body: [['p', 'A safety check, a few manoeuvres, and driving in town and on country roads. The examiner judges the drive as a whole.'],
-        ['p', 'An automatic car gives you code 78 on the licence: you may only drive automatics. To drive a manual later, you take a new driving test.']],
-      go: ['#drive/test', 'See how the test works'],
-      links: [['Trafikverket on the driving test', TV + 'ta-korkort/personbil-och-latt-lastbil/sa-gar-korprovet-till/']] },
-    { id: 'licence', en: 'Get your licence', sv: 'Körkort', chips: ['450 kr', '2-year probation'],
-      body: [['ul', ['You may drive from the day the licence is issued. See the date on *Mina sidor* at Transportstyrelsen.', 'The card comes by registered post. Until you have it, you may only drive in Sweden, with your ID on you, for at most two months.', 'The first two years are a probation period (*prövotid*). If your licence is revoked then, you start over: permit, risk training and both tests.', 'Renew the card every ten years.']]],
-      date: { key: 'licence', label: 'Licence issued on', y: 2, what: 'Probation period', end: 'ends' },
+    { id: 'permit', sv: 'Ansök om körkortstillstånd', chips: ['Gratis', 'Upp till 4 veckor', 'Gäller 5 år'],
+      body: [['p', 'Du måste ha körkortstillstånd för att få övningsköra. Transportstyrelsen prövar om du är lämplig att köra, bland annat om din syn och hälsa är tillräckligt bra.'],
+        ['ul', ['Ansök i e-tjänsten med e-legitimation, eller skicka in blanketten.', 'Svara sanningsenligt på frågorna i hälsodeklarationen.', 'Du kan ansöka före 16 års ålder, men du får inte övningsköra förrän du har fyllt 16.', 'Körkortstillståndet går inte att förlänga. Går det ut ansöker du om ett nytt.']]],
+      date: { key: 'permit', label: 'Körkortstillståndet beviljades den', y: 5, what: 'Körkortstillståndet', again: 'Ansök om ett nytt.' },
+      links: [['Ansök hos Transportstyrelsen', TS + 'korkortstillstand/']] },
+    { id: 'team', sv: 'Skaffa handledare eller trafikskola', chips: ['Handledare: upp till 4 veckor', 'Gäller 5 år'],
+      body: [['p', 'Gör gärna både och: trafikskolan lär dig nya saker, och privat övningskörning ger dig timmarna.'],
+        ['h', 'Privat övningskörning'],
+        ['ul', ['Handledaren ska ha fyllt 24 år och ha haft körkort i minst fem av de senaste tio åren.', 'Handledaren ansöker om att bli godkänd för just **dig**. Det räcker inte att vara godkänd för någon annan.', 'I bilen ska ni ha ditt körkortstillstånd, din legitimation, handledarbeviset och den gröna skylten ÖVNINGSKÖR, väl synlig bakifrån.', 'Handledaren räknas som förare och ska vara nykter, utvilad och inte ha mobilen i handen.']],
+        ['h', 'Trafikskola'],
+        ['ul', ['Där behöver du bara körkortstillståndet och legitimation. Många trafikskolor har också riskutbildning.']],
+        ['trap', 'På äldre sidor står det att ni båda måste gå en introduktionsutbildning. Det kravet togs bort den 1 augusti 2026.']],
+      date: { key: 'sup', label: 'Handledaren godkändes den', y: 5, what: 'Handledarskapet', again: 'Handledaren måste ansöka igen.' },
+      links: [['Regler för handledare', TS + 'handledarskap-och-ovningskorning/handledare/'], ['Regler för övningskörning', TS + 'handledarskap-och-ovningskorning/ovningskora/']] },
+    { id: 'theory', sv: 'Läs teorin', meter: 'theory', chips: [],
+      body: [['p', 'Läs samtidigt som du övningskör. En regel som du använde på vägen i går är lättare att komma ihåg i dag.'],
+        ['ul', ['Ta en eller två lektioner om dagen, svara på frågorna och markera lektionen som klar.', 'Gör dagens kort under [Öva](#practise). De kommer tillbaka precis innan du hinner glömma dem.', 'Tumregel: du är redo när du har klarat tre övningsprov i rad med några poängs marginal.']]],
+      go: ['#theory', 'Öppna lektionerna'], links: [] },
+    { id: 'drive', sv: 'Övningskör', meter: 'drive', chips: ['Från 16 år'],
+      body: [['p', 'Från en tom parkeringsplats till ett genrep inför körprovet, en ny sak i taget. Markera hur långt du har kommit och skriv upp varje körpass.']],
+      go: ['#drive', 'Öppna körplanen'], links: [] },
+    { id: 'risk1', sv: 'Gå riskutbildning del 1', chips: ['Före teoriprovet', 'Gäller 5 år'],
+      body: [['ul', ['Kallas ofta riskettan. Den handlar om alkohol, droger, trötthet och andra riskfyllda beteenden i trafiken.', 'Båda delarna ska vara klara före **teoriprovet**, inte bara före körprovet.', 'Utbildaren registrerar att du har gått den. Du behöver inte skicka in något.', 'Varje utbildare sätter sitt eget pris, så jämför några stycken.']]],
+      date: { key: 'risk1', label: 'Del 1 klar den', y: 5, what: 'Riskutbildning del 1', again: 'Du måste gå den igen.' },
+      links: [['Hitta en utbildare', 'https://listautbildare.transportstyrelsen.se/'], ['Om riskutbildningen', TS + 'riskutbildning/riskutbildning-bil/']] },
+    { id: 'risk2', sv: 'Gå riskutbildning del 2', chips: ['Halkbana', 'Gäller 5 år'],
+      body: [['ul', ['Kallas ofta risktvåan. Den handlar om hastighet, säkerhet och körning i olika väg- och väderförhållanden, med övningar på halkbana.', 'Gå den sent i utbildningen, när du kan hantera bilen utan att tänka på det. Då lär du dig mer.', 'Kontrollera att kursen gäller personbil. Den för motorcykel räknas inte.']]],
+      date: { key: 'risk2', label: 'Del 2 klar den', y: 5, what: 'Riskutbildning del 2', again: 'Du måste gå den igen.' },
+      links: [['Hitta en utbildare', 'https://listautbildare.transportstyrelsen.se/']] },
+    { id: 'book', sv: 'Boka teoriprov och körprov', chips: ['1 420 kr + bil 800 kr', 'Du ska ha fyllt 18'],
+      body: [['ul', ['Boka teoriprovet och körprovet samtidigt, med två eller tre veckor emellan. Då hinner du göra om teoriprovet om det behövs.', 'Hyr bil samtidigt. Din egen bil är **inte** tillåten. Det måste vara Trafikverkets bil eller en bil från en trafikskola.', 'Finns det inga tider? Titta ofta, för avbokade tider kommer tillbaka.', 'Kan du inte komma ska du avboka minst 24 timmar före.']]],
+      dates: [{ key: 'ktestAt', label: 'Teoriprovet är bokat till' }, { key: 'dtestAt', label: 'Körprovet är bokat till' }],
+      links: [['Boka hos Trafikverket', 'https://fp.trafikverket.se/boka/#/'], ['Priser', TV + 'boka-betala-och-avboka-prov/priser/']] },
+    { id: 'ktest', sv: 'Klara teoriprovet', chips: ['70 frågor', '50 minuter', '52 av 65 rätt'],
+      body: [['ul', ['I lagen heter det **kunskapsprov**. Du kan göra det på 15 språk.', 'Fem av de 70 frågorna är testfrågor som inte räknas. Du får inte veta vilka.', 'Var där minst 30 minuter före. Först kontrolleras din legitimation, och du blir fotograferad.', 'Du ser direkt på skärmen om du är godkänd, och inom vilka områden du svarade fel.', 'Blir du underkänd kan du försöka igen en annan dag.']],
+        ['key', 'Ett godkänt teoriprov gäller i ett år. Du måste klara körprovet inom den tiden.'],
+        ['p', 'Allt du ska ta med och tänka på står under [Provdagen](#drive/test).']],
+      go: ['#practise/mock', 'Gör ett övningsprov'],
+      date: { key: 'ktest', label: 'Teoriprovet godkänt den', y: 1, what: 'Teoriprovet', again: 'Du måste göra om det.' },
+      links: [['Om teoriprovet', TV + 'ta-korkort/personbil-och-latt-lastbil/']] },
+    { id: 'dtest', sv: 'Klara körprovet', chips: ['45 minuter', 'Tätort och landsväg'],
+      body: [['p', 'Körprovet kallas ofta uppkörning. Du gör en säkerhetskontroll, några manövrer och kör i tätort och på landsväg. Förarprövaren bedömer körningen som helhet.'],
+        ['p', 'Gör du provet med automatväxlad bil får du villkoret kod 78 på körkortet och får bara köra automat. Vill du köra manuellt senare måste du göra ett nytt körprov.']],
+      go: ['#drive/test', 'Se hur provet går till'],
+      date: { key: 'dtest', label: 'Körprovet godkänt den', y: 2, what: 'Prövotiden', end: 'slutar' },
+      links: [['Trafikverket om körprovet', TV + 'ta-korkort/personbil-och-latt-lastbil/sa-gar-korprovet-till/']] },
+    { id: 'licence', sv: 'Få körkortet', chips: ['450 kr', '2 års prövotid'],
+      body: [['ul', ['Du får köra från den dag då körkortet är utfärdat. Datumet står på Mina sidor hos Transportstyrelsen.', 'Körkortet kommer med rekommenderat brev. Tills du har fått det får du bara köra i Sverige, med legitimation på dig, i högst två månader.', 'De två första åren är en **prövotid**, räknat från dagen då du klarade körprovet. Blir körkortet återkallat under den tiden börjar du om med körkortstillstånd, riskutbildning och båda proven.', 'Körkortet ska förnyas inom tio år. Sista giltighetsdagen står på det.']]],
       links: [['Mina sidor', 'https://minasidor.transportstyrelsen.se/']] }
   ];
 
   const COSTS = {
-    rows: [['Learner’s permit', 'free'], ['Theory test', '420 kr', '520 kr evenings and weekends'], ['Driving test', '1,000 kr', '1,400 kr evenings and weekends'], ['Trafikverket’s car for the test', '800 kr'], ['Photo at the test centre', '120 kr'], ['Licence', '450 kr', 'from 1 January 2027, before that 375 kr']],
-    sum: '2,790 kr',
-    note: 'On top come the eye test, both parts of the risk training and any driving lessons. Those companies set their own prices, so compare. Every new try at a test costs the full price again.'
+    rows: [['Körkortstillstånd', 'gratis'], ['Teoriprov', '420 kr', '520 kr efter kl. 18 och på helger'], ['Körprov', '1 000 kr', '1 400 kr efter kl. 18 och på helger'], ['Hyra av Trafikverkets bil', '800 kr'], ['Foto på förarprovskontoret', '120 kr'], ['Tillverkningsavgift för körkortet', '450 kr', 'från den 1 januari 2027, innan dess 375 kr']],
+    sum: '2 790 kr',
+    note: 'Utöver det betalar du för synundersökningen, riskutbildningens båda delar och eventuella körlektioner. De företagen sätter sina egna priser, så jämför. Varje nytt försök på ett prov kostar fullt pris igen.'
   };
 
   const CHANGES = [
-    ['1 Aug 2026', 'The introduction course for learner and supervisor is gone. The supervisor must still be approved.'],
-    ['19 Aug 2026', 'A passed theory test is valid for one year. It used to be four months.'],
-    ['1 Jan 2027', 'The licence costs 450 kr instead of 375 kr.'],
-    ['5 Jan 2027', 'New symbol for level crossings with barriers, and a new sign on the barriers: *Kör genom bommen*. The old signs stay up for years, so learn both.']
+    ['1 augusti 2026', 'Introduktionsutbildningen för elev och handledare är borttagen. Handledaren måste fortfarande bli godkänd.'],
+    ['19 augusti 2026', 'Ett godkänt teoriprov gäller i ett år. Tidigare var det fyra månader.'],
+    ['1 januari 2027', 'Tillverkningsavgiften för körkortet höjs från 375 till 450 kr.'],
+    ['5 januari 2027', 'Ny symbol på varningsmärket för järnvägskorsning med bommar, och ett nytt märke på bommarna: Kör genom bommen. De gamla märkena får sitta kvar till 2041, så lär dig båda.']
   ];
 
-  /* skills: [id, English, Swedish, how, ready when, lesson] */
+  /* skills: [id, name, how, ready when, lesson] */
   const STAGES = [
-    { id: 'car', en: 'Get to know the car', sv: 'Lära känna bilen', where: 'An empty car park or yard, in daylight. You need the permit and an approved supervisor here too.', skills: [
-      ['seat', 'Seat, wheel, mirrors and belt', 'Körställning', 'Press the pedals all the way down: your knee should still be slightly bent. Your wrists reach the top of the wheel. Head restraint level with the top of your head.', 'You do it every time, before you start the engine.', 's-belts'],
-      ['start', 'Pull away and stop', 'Starta och stanna', 'Clutch down, first gear, then let the clutch up slowly until the car wants to go (*dragläge*). Hold it there a moment.', 'Ten starts in a row without a stall, and stops that nobody notices.', ''],
-      ['gears', 'Change gear', 'Växla', 'Look at the road, not at the lever. Change up early. Slow down with the brake, then pick the gear that fits. In an automatic, skip this one.', 'You change without looking and skip gears when it suits.', 'e-eco'],
-      ['steer', 'Steer', 'Styra', 'Look far ahead, where you want to go. The hands follow the eyes.', 'You drive a slalom between cones or bags without touching them.', ''],
-      ['creep', 'Creep', 'Krypköra', 'Control the speed with the clutch at the biting point and a light foot on the brake. You need it in queues, junctions and when you park.', 'You roll at walking pace for 20 metres and stop exactly at a line.', ''],
-      ['reverse', 'Reverse', 'Backa', 'Turn round and look through the rear window. Go slowly, and check the front corners when you turn, since they swing out.', 'You reverse in a straight line and round a corner, and you notice everyone around you.', ''],
-      ['hill', 'Start on a hill', 'Start i backe', 'Hold the car with the brake or the parking brake until the engine pulls, then release.', 'The car doesn’t roll back at all, not even on a steep hill.', ''],
-      ['check', 'Do the safety check', 'Säkerhetskontroll', 'Lights, tyres, brakes, steering, fluids, wipers, horn. Say out loud what you look at and why.', 'You can show and explain every point without notes.', 'c-check'],
-      ['brake', 'Brake as hard as you can', 'Effektiv bromsning', 'On an empty road that your supervisor picks. Hit the brake at once and keep it down until you stand still, with the clutch down in a manual. The pedal shakes when the ABS works; keep pressing.', 'You stop from 50 km/h without letting up. On the test you do it from at least 50.', 'c-brakes'] ] },
-    { id: 'quiet', en: 'Quiet streets', sv: 'Lugna gator', where: 'A residential area with little traffic. Drive the same loop until it feels boring.', skills: [
-      ['scan', 'Look far, near and in the mirrors', 'Avsökning', 'Far ahead first, then near, then the mirrors, over and over. Say what you see.', 'You see a ball, a brake light or an open car door before your supervisor does.', 's-gap'],
-      ['place', 'Keep your place on the road', 'Placering', 'To the right, but with a good metre to parked cars, in case a door opens.', 'You keep your place without thinking about it, also when you change gear.', 'r-lanes'],
-      ['rrule', 'Use the right-hand rule', 'Högerregeln', 'Slow down before every junction without signs, and look right early.', 'You say who goes first before you reach the junction, every time.', 'r-priority'],
-      ['turns', 'Turn right and left', 'Svänga', 'Mirrors, signal, shoulder, then brake and turn. To the left, let oncoming traffic go first.', 'Your turns are calm, and you never cut the corner.', 'r-lanes'],
-      ['meet', 'Meet others in narrow streets', 'Möte', 'If the obstacle is on your side, you wait. Stop early, where there is room.', 'You stop in the right place instead of having to reverse.', 'r-overtake'],
-      ['uturn', 'Turn round', 'Vända', 'Pick a place where you see well both ways. Side streets are often better than the road itself.', 'You choose a good place yourself and do it in few moves.', ''],
-      ['kerb', 'Park between two cars', 'Fickparkera', 'Stop beside the front car, reverse slowly, turn in, then straighten up. Look around all the time.', 'Three in a row, at most two hands from the kerb, on a street with some traffic.', 'r-parking'],
-      ['bay', 'Park in a bay', 'Parkera i ruta', 'Reverse in when you can. Then you see well when you leave.', 'You stand straight inside the lines, forwards and in reverse.', 'r-parking'] ] },
-    { id: 'town', en: 'Town traffic', sv: 'Stadstrafik', where: 'Start on a Sunday morning, then move on to busier hours.', skills: [
-      ['yield', 'Give way and stop', 'Väjningsplikt och stopplikt', 'Show early that you will wait: slow down in good time. At a stop sign, stand still at the line, then creep forward until you see.', 'The others never need to wonder if you will wait.', 'r-priority'],
-      ['lights', 'Drive through traffic lights', 'Trafiksignaler', 'Look at the light from far away. Has it been green for long? Be ready for yellow.', 'Yellow never surprises you, and you never get stuck in a junction.', 'r-lights'],
-      ['round', 'Drive through roundabouts', 'Cirkulationsplats', 'Slow down, look left and choose your lane before you drive in. Signal right when you leave.', 'You find the gap while rolling, also in one with two lanes.', 'r-round'],
-      ['lanes', 'Choose and change lane', 'Körfält och körfältsbyte', 'Read the signs early and get into your lane in good time. Mirror, signal, shoulder, move.', 'Nobody needs to brake for you.', 'r-lanes'],
-      ['cross', 'Pass crossings and cyclists', 'Övergångsställen och cyklister', 'Foot over the brake when you get near a crossing. Look over your right shoulder before every right turn.', 'You see people who are about to cross before they reach the kerb.', 'r-crossings'],
-      ['buses', 'Drive among buses and trams', 'Bussar och spårvagnar', 'Let the bus out where the limit is 50 or lower. Expect someone to run across in front of it.', 'You slow down beside every bus that stands still.', 'r-transit'],
-      ['works', 'Pass roadworks', 'Vägarbete', 'Follow the orange signs, keep the lower speed and watch out for people and machines.', 'You find your way through without a sudden stop or change of lane.', 's-tunnels'],
-      ['find', 'Find the way yourself', 'Självständig körning', 'Your supervisor names a place, you do the rest. If you go wrong, drive on calmly and turn round when it is safe.', 'You get there using only the signs, and a wrong turn doesn’t stress you.', ''] ] },
-    { id: 'country', en: 'Country roads', sv: 'Landsväg', where: 'Roads with limits of 70 to 90, first in daylight and on dry roads.', skills: [
-      ['bends', 'Drive through bends', 'Kurvor', 'Brake before the bend, on the straight. Look as far through it as you can.', 'You never have to brake in the middle of a bend.', 's-country'],
-      ['join', 'Join and leave a main road', 'Infart och avfart', 'When you join: wait for a big gap, then speed up briskly. When you leave: signal early and brake late, but gently.', 'You judge the gap right, and nobody behind you gets a surprise.', 's-country'],
-      ['over', 'Overtake', 'Omkörning', 'Ask first: do I need to, may I, can I? Then do it quickly. Give it up as soon as you are unsure.', 'You can say why you overtake, or why you don’t.', 'r-overtake'],
-      ['being', 'Meet others and be overtaken', 'Möte och att bli omkörd', 'Keep right and look at the right edge when you meet heavy lorries. Never speed up when someone passes you.', 'You help the other driver to get past safely.', 'r-overtake'],
-      ['rail', 'Cross a railway', 'Plankorsning', 'Slow down, look both ways and drive over only when there is room for you on the other side.', 'You always know where you would stop before you reach the track.', 'r-rail'],
-      ['narrow', 'Drive on narrow, winding roads', 'Smal och krokig väg', 'Drive so that you can stop on the part of the road that you can see. If a car can come the other way: on half of it.', 'You meet a tractor behind a crest without a scare.', 's-country'] ] },
-    { id: 'motorway', en: 'Motorway', sv: 'Motorväg', where: 'Go first at a quiet time and drive two or three exits.', skills: [
-      ['mjoin', 'Join', 'Påfart', 'Use the whole acceleration lane to reach the same speed as the others. Mirror, signal, shoulder, slide in.', 'You enter at traffic speed without anyone having to brake.', 's-motorway'],
-      ['mlanes', 'Change lane and overtake', 'Körfältsbyte och omkörning', 'Look far back: others may come much faster. Go back to the right when you have passed.', 'You stay right except when you overtake.', 's-motorway'],
-      ['mgap', 'Keep your distance', 'Avstånd', 'Three seconds to the car ahead, more in rain. Look past it, at the cars further on.', 'You keep the gap also when others cut in.', 's-gap'],
-      ['mexit', 'Leave', 'Avfart', 'Get right in good time, signal, and brake on the exit lane, not before. Look at the speedometer: after the motorway, 70 feels slow.', 'You reach the end of the exit at the right speed.', 's-motorway'],
-      ['tunnel', 'Drive through a tunnel', 'Tunnel', 'Sunglasses off, dipped beam on, radio on. Notice the emergency exits.', 'You can say what you would do if smoke appeared.', 's-tunnels'] ] },
-    { id: 'hard', en: 'Dark and slippery', sv: 'Mörker och halka', where: 'Wait until the car is easy to handle. Autumn and winter are a chance, so use them.', skills: [
-      ['beam', 'Switch between main and dipped beam', 'Helljus och halvljus', 'Dip in time for oncoming cars, and when you get close behind someone. Back to main beam as soon as you have met.', 'You never dazzle anyone, and you never forget to switch back.', 'r-lamps'],
-      ['dark', 'Drive in the dark', 'Mörkerkörning', 'Slow down on dipped beam. Look at the right edge when you meet someone.', 'You keep a speed where you could stop for a person in dark clothes.', 's-dark'],
-      ['rain', 'Drive in heavy rain', 'Regn och vattenplaning', 'Lower speed, longer gap, and avoid the ruts where the water stands.', 'You notice when the steering feels light, and you know what to do.', 's-dark'],
-      ['ice', 'Drive on slippery roads', 'Halt väglag', 'Do everything gently. Try the grip with a careful brake where no one is behind you.', 'You feel how slippery it is before you need to know.', 's-winter'],
-      ['winter', 'Plan a winter trip', 'Planera en vinterresa', 'Check the weather and the road, clear all the windows and the lights, allow extra time.', 'You can also decide not to drive.', 's-winter'] ] },
-    { id: 'whole', en: 'Put it together', sv: 'Hela resan', where: 'Mixed roads you don’t know, in different towns and at different times.', skills: [
-      ['long', 'Drive 45 minutes without help', '45 minuter på egen hand', 'Town, country road and a parking in the same trip. Your supervisor only says where to go.', 'Your supervisor didn’t have to say or do anything, twice in a row.', ''],
-      ['talk', 'Say what you see', 'Kommentarskörning', 'Tell your supervisor about risks before they turn into something: “bus stands still, someone may run out”.', 'You talk about what may happen, not only about what is happening.', 's-gap'],
-      ['eco', 'Drive with little fuel', 'Sparsam körning', 'Plan so that you rarely need to stop. Let the car roll in gear towards a red light.', 'It has become your normal way of driving.', 'e-eco'],
-      ['why', 'Explain your choices', 'Förklara dina val', 'After the drive, pick three situations and say why you did as you did.', 'You find your own mistakes before anyone points them out.', 'y-attitude'],
-      ['trial', 'Do a trial driving test', 'Övningsprov', 'Let someone who isn’t your usual supervisor play examiner, for example a driving school. Start with the safety check.', 'They would have passed you.', ''] ] }
+    { id: 'car', sv: 'Lära känna bilen', where: 'En tom parkeringsplats eller gårdsplan, i dagsljus. Även här behöver du körkortstillstånd och en godkänd handledare.', skills: [
+      ['seat', 'Körställning', 'Trampa ner pedalerna helt: knät ska fortfarande vara lätt böjt. Handlederna ska nå rattens överkant. Nackskyddets överkant ska vara i höjd med hjässan.', 'Du gör det varje gång, innan du startar motorn.', 's-belts'],
+      ['start', 'Starta och stanna', 'Trampa ner kopplingen, lägg i ettans växel och släpp sedan upp kopplingen långsamt tills bilen vill i väg. Det kallas dragläge. Håll kvar foten där ett ögonblick.', 'Tio starter i rad utan motorstopp, och stopp som ingen märker.', ''],
+      ['gears', 'Växla', 'Titta på vägen, inte på växelspaken. Växla upp tidigt. Bromsa först ner farten och välj sedan den växel som passar. Med automat hoppar du över det här.', 'Du växlar utan att titta och hoppar över växlar när det passar.', 'e-eco'],
+      ['steer', 'Styra', 'Titta långt fram, dit du vill. Händerna följer blicken.', 'Du kör slalom mellan koner eller kassar utan att nudda dem.', ''],
+      ['creep', 'Krypkörning', 'Styr farten med kopplingen i dragläge och en lätt fot på bromsen. Du behöver det i köer och korsningar och när du parkerar.', 'Du rullar i gångfart i 20 meter och stannar exakt vid en linje.', ''],
+      ['reverse', 'Backning', 'Vrid dig om och titta genom bakrutan. Kör sakta, och håll koll på bilens front när du svänger, för den går utåt.', 'Du backar rakt och runt ett hörn, och har koll på alla omkring dig.', ''],
+      ['hill', 'Start i lutning', 'Håll bilen stilla med fotbromsen eller parkeringsbromsen tills motorn drar, och släpp sedan.', 'Bilen rullar inte bakåt alls, inte ens i en brant backe.', ''],
+      ['controls', 'Användande av reglage', 'Leta upp reglagen för blinkers, hel- och halvljus, vindrutetorkare, defroster och varningsblinkers medan bilen står stilla. Använd dem sedan när du kör.', 'Du hittar rätt reglage utan att titta ner.', 'r-lamps'],
+      ['check', 'Säkerhetskontroll', 'Belysning, däck, bromsar, styrning, vätskor, vindrutetorkare och signalhorn. Säg högt vad du tittar på och varför.', 'Du kan visa och förklara varje punkt utan fusklapp.', 'c-check'],
+      ['brake', 'Effektiv bromsning', 'På en tom väg som handledaren väljer. Trampa hårt på bromsen direkt och håll den nere tills du står stilla, med kopplingen nedtrampad om bilen är manuell. Pedalen vibrerar när ABS arbetar. Fortsätt att trampa.', 'Du stannar från 50 km/h utan att lätta på bromsen. På körprovet gör du det från minst 50.', 'c-brakes'] ] },
+    { id: 'quiet', sv: 'Lugna gator', where: 'Ett bostadsområde med lite trafik. Kör samma runda tills den känns tråkig.', skills: [
+      ['scan', 'Avsökning', 'Långt fram först, sedan nära, sedan speglarna, om och om igen. Säg vad du ser.', 'Du ser en boll, ett bromsljus eller en öppen bildörr innan handledaren gör det.', 's-gap'],
+      ['place', 'Placering', 'Till höger, men med en dryg meter till parkerade bilar, om någon skulle öppna en dörr.', 'Du håller rätt placering utan att tänka på det, även när du växlar.', 'r-lanes'],
+      ['pull', 'Start från vägkant', 'Titta i speglarna, blinka vänster och titta över axeln precis innan du kör ut.', 'Du kör ut mjukt utan att någon behöver bromsa eller väja.', 'r-lanes'],
+      ['rrule', 'Högerregeln', 'Sänk farten före varje korsning utan vägmärken, och titta åt höger tidigt.', 'Du säger vem som ska väja innan du är framme vid korsningen, varje gång.', 'r-priority'],
+      ['turns', 'Svänga', 'Speglar, blinkers, titta över axeln. Bromsa sedan och sväng. Till vänster släpper du fram mötande trafik.', 'Du svänger lugnt och genar aldrig.', 'r-lanes'],
+      ['meet', 'Möte på smala gator', 'Är hindret på din sida så väntar du. Stanna tidigt, där det finns plats.', 'Du stannar på rätt ställe och slipper backa.', 'r-overtake'],
+      ['uturn', 'Vändning', 'Välj en plats där du ser långt åt båda hållen. En sidogata är ofta bättre än själva vägen.', 'Du väljer själv en bra plats och vänder med få rörelser.', ''],
+      ['kerb', 'Fickparkering', 'Stanna bredvid den främre bilen, backa sakta, sväng in och räta sedan upp. Titta runt dig hela tiden.', 'Tre i rad, högst två handsbredder från trottoarkanten, på en gata med lite trafik.', 'r-parking'],
+      ['bay', 'Parkering i ruta', 'Backa in när du kan. Då ser du bra när du ska köra ut.', 'Du står rakt mellan linjerna, både när du har kört in och när du har backat in.', 'r-parking'] ] },
+    { id: 'town', sv: 'Körning i tätort', where: 'Börja en söndagsmorgon och gå sedan över till tider med mer trafik.', skills: [
+      ['yield', 'Väjningsplikt och stopplikt', 'Visa tidigt att du tänker väja: sänk farten i god tid. Vid stopplikt står du stilla vid linjen och kryper sedan fram tills du ser.', 'De andra behöver aldrig undra om du tänker väja.', 'r-priority'],
+      ['lights', 'Signalreglerad korsning', 'Titta på signalen på långt håll. Har den varit grön länge? Var beredd på gult.', 'Gult överraskar dig aldrig, och du blir aldrig stående i en korsning.', 'r-lights'],
+      ['round', 'Cirkulationsplats', 'Sänk farten, titta åt vänster och välj körfält innan du kör in. Blinka höger när du ska ut.', 'Du hittar luckan medan du rullar, även där det finns två körfält.', 'r-round'],
+      ['lanes', 'Körfält och körfältsbyte', 'Läs vägvisarna tidigt och lägg dig i rätt körfält i god tid. Spegel, blinkers, titta över axeln, byt.', 'Ingen behöver bromsa för dig.', 'r-lanes'],
+      ['cross', 'Oskyddade trafikanter', 'Ha foten över bromsen när du närmar dig ett övergångsställe. Titta över höger axel före varje högersväng.', 'Du ser den som ska gå över innan personen är framme vid vägkanten.', 'r-crossings'],
+      ['buses', 'Passerande av stillastående fordon', 'Släpp ut bussen där gränsen är högst 50. Räkna med att någon springer ut framför bussen eller öppnar en bildörr.', 'Du saktar ner bredvid varje buss som står stilla.', 'r-transit'],
+      ['works', 'Körning i vägarbetsområde', 'Följ de orange märkena, håll den lägre hastigheten och se upp för människor och maskiner.', 'Du kommer igenom utan plötsliga stopp eller körfältsbyten.', 's-tunnels'],
+      ['find', 'Självständig körning mot mål', 'Handledaren säger vart ni ska, och du gör resten. Kör du fel fortsätter du lugnt och vänder när det är säkert.', 'Du hittar fram med bara vägvisarna, och en felkörning stressar dig inte.', ''] ] },
+    { id: 'country', sv: 'Körning på landsväg', where: 'Vägar där gränsen är 70 till 90, först i dagsljus och på torr väg.', skills: [
+      ['bends', 'Kurvor', 'Bromsa före kurvan, medan vägen är rak. Titta så långt genom kurvan som du kan.', 'Du behöver aldrig bromsa mitt i en kurva.', 's-country'],
+      ['join', 'Infart till och sväng från landsväg', 'När du kör in: vänta på en stor lucka och öka sedan farten snabbt. När du svänger av: blinka tidigt och bromsa sent, men mjukt.', 'Du bedömer luckan rätt, och ingen bakom dig blir överraskad.', 's-country'],
+      ['over', 'Omkörning', 'Fråga först: behöver jag, får jag, kan jag? Gör det sedan snabbt. Avbryt så fort du är osäker.', 'Du kan säga varför du kör om, eller varför du låter bli.', 'r-overtake'],
+      ['being', 'Möte och att bli omkörd', 'Håll åt höger, och titta längs högerkanten när du möter tunga lastbilar. Öka aldrig farten när någon kör om dig.', 'Du hjälper den andra föraren att komma förbi på ett säkert sätt.', 'r-overtake'],
+      ['rail', 'Järnvägskorsning', 'Sänk farten, titta åt båda hållen och kör över först när det finns plats för dig på andra sidan.', 'Du vet alltid var du skulle stanna innan du är framme vid spåret.', 'r-rail'],
+      ['narrow', 'Smal och krokig väg', 'Kör så att du kan stanna på den del av vägen som du ser. Kan det komma en bil: på halva den sträckan.', 'Du möter en traktor efter ett backkrön utan att bli rädd.', 's-country'] ] },
+    { id: 'motorway', sv: 'Motorväg och motortrafikled', where: 'Kör första gången när det är lugnt, och bara två eller tre avfarter.', skills: [
+      ['mjoin', 'Påfart', 'Använd hela accelerationsfältet för att komma upp i samma hastighet som de andra. Spegel, blinkers, titta över axeln, kör mjukt in.', 'Du kör in i trafikens hastighet utan att någon behöver bromsa.', 's-motorway'],
+      ['mlanes', 'Körfältsbyte och omkörning', 'Titta långt bakåt, för andra kan komma mycket fortare. Gå tillbaka till höger när du har kört om.', 'Du håller till höger utom när du kör om.', 's-motorway'],
+      ['mgap', 'Avstånd', 'Tre sekunder till bilen framför, mer i regn. Titta förbi den, på bilarna längre fram.', 'Du håller avståndet även när andra kör in framför dig.', 's-gap'],
+      ['mexit', 'Avfart', 'Lägg dig till höger i god tid, blinka och bromsa i retardationsfältet, inte före. Titta på hastighetsmätaren: efter motorvägen känns 70 långsamt.', 'Du har rätt hastighet när avfarten tar slut.', 's-motorway'],
+      ['tunnel', 'Tunnel', 'Av med solglasögonen, på med halvljuset och radion. Lägg märke till nödutgångarna.', 'Du kan säga vad du skulle göra om det kom rök.', 's-tunnels'] ] },
+    { id: 'hard', sv: 'Mörker och halka', where: 'Vänta tills bilen känns lätt att hantera. Ta vara på hösten och vintern när de kommer.', skills: [
+      ['beam', 'Helljus och halvljus', 'Blända av i god tid när du möter någon och när du kommer nära en bil framför. Slå på helljuset igen så snart ni har mötts.', 'Du bländar aldrig någon och glömmer aldrig att slå på helljuset igen.', 'r-lamps'],
+      ['dark', 'Nedsatt sikt och mörker', 'Sänk farten när du bara har halvljus. Titta längs högerkanten när du möter någon.', 'Du håller en hastighet där du hinner stanna för en person i mörka kläder.', 's-dark'],
+      ['rain', 'Regn och vattenplaning', 'Lägre hastighet, längre avstånd, och undvik hjulspåren där vattnet står.', 'Du märker när styrningen känns lätt, och du vet vad du ska göra.', 's-dark'],
+      ['ice', 'Riskfyllt väglag', 'Gör allt mjukt. Känn av väglaget med en försiktig inbromsning där ingen är bakom dig.', 'Du känner hur halt det är innan du behöver veta det.', 's-winter'],
+      ['winter', 'Planera en vinterresa', 'Kontrollera väder och väglag, gör rent alla rutor och lyktor och räkna med extra tid.', 'Du kan också bestämma dig för att inte köra.', 's-winter'] ] },
+    { id: 'whole', sv: 'Hela körningen', where: 'Olika sorters vägar som du inte känner till, på olika orter och tider.', skills: [
+      ['long', '45 minuter på egen hand', 'Tätort, landsväg och en parkering i samma körning. Handledaren säger bara vart ni ska.', 'Handledaren behövde inte säga eller göra något, två gånger i rad.', ''],
+      ['talk', 'Kommentarskörning', 'Berätta för handledaren om risker innan de blir till något: ”bussen står stilla, någon kan springa ut”.', 'Du pratar om vad som kan hända, inte bara om vad som händer.', 's-gap'],
+      ['eco', 'Sparsam körning', 'Planera så att du sällan behöver stanna. Rulla med växeln i fram mot rött ljus.', 'Det har blivit ditt vanliga sätt att köra.', 'e-eco'],
+      ['why', 'Förklara dina val', 'Välj tre situationer efter körningen och säg varför du gjorde som du gjorde.', 'Du hittar dina egna misstag innan någon annan påpekar dem.', 'y-attitude'],
+      ['trial', 'Genrep inför körprovet', 'Låt en trafikskola, eller en annan godkänd handledare, spela förarprövare. Börja med säkerhetskontrollen.', 'Du hade blivit godkänd.', ''] ] }
   ];
 
   /* ways to describe a drive in the log */
-  const CONDITIONS = [['town', 'Town'], ['country', 'Country road'], ['motorway', 'Motorway'], ['dark', 'Dark'], ['rain', 'Rain'], ['ice', 'Snow or ice'], ['new', 'Unknown roads']];
+  const CONDITIONS = [['town', 'Tätort'], ['country', 'Landsväg'], ['motorway', 'Motorväg'], ['dark', 'Mörker'], ['rain', 'Regn'], ['ice', 'Snö eller is'], ['new', 'Okända vägar']];
 
   const TESTDAY = {
-    theory: [['k-id', 'Physical, valid ID. Digital ID such as BankID or Freja doesn’t count'], ['k-early', 'At the test centre 30 minutes early, for the ID check and the photo'], ['k-risk', 'Both parts of the risk training done and registered'], ['k-permit', 'Permit still valid'], ['k-eyes', 'Glasses or lenses if you need them, but no smart glasses with a camera'], ['k-phone', 'Phone switched off. There is a calculator on the spot'], ['k-sleep', 'Slept and eaten']],
-    drive: [['d-id', 'The same kind of ID as for the theory test'], ['d-pass', 'Theory test passed less than a year ago'], ['d-car', 'Car booked: Trafikverket’s or a driving school’s'], ['d-gear', 'You have practised in the same kind of car, manual or automatic'], ['d-eyes', 'Glasses or lenses if you need them, but no smart glasses with a camera'], ['d-shoes', 'Shoes you usually drive in'], ['d-check', 'Repeated the safety check'], ['d-sleep', 'Slept and eaten']],
-    course: ['The examiner meets you and you walk to the car together. If you are nervous, say so. It is very common, and then you can talk for a moment before you start.', '**Safety check.** They pick some points: lights, horn, wipers, steering, brakes, tyres, fluids, warning lamps. If something is wrong, say what you would do. If you can’t reach or manage something, ask for help.', 'You set the seat, head restraint, wheel, mirrors and belt.', '**Manoeuvres.** Some of these: hard braking from at least 50 km/h, parking, reversing, starting on a hill, turning round, starting from the kerb.', '**Driving** in town and on country roads, perhaps on a motorway. For a part of it you find the way yourself, to a place you know or that is on the signs.', 'They may ask about something that happened on the way.'],
-    judge: [['Knowing the car', 'Fordonskännedom'], ['Handling the car', 'Manövrering'], ['Environment and fuel', 'Miljö och sparsam körning'], ['Traffic rules', 'Trafikregler'], ['Safety and behaviour', 'Trafiksäkerhet och beteende']],
-    know: ['One stall doesn’t fail you. Start again calmly.', 'A wrong turn doesn’t fail you. Turn round when it is safe and carry on.', 'Driving too slowly **can** fail you, since it may show that you plan badly.', 'You may use a reversing camera, but only to add to what you see when you look around.', 'Two examiners in the car is normal. One of them may be in training.']
+    theory: [['k-id', 'Fysisk, giltig id-handling. Freja eID och digitalt BankID-kort gäller inte'], ['k-early', 'På plats 30 minuter före, för legitimationskontroll och foto'], ['k-risk', 'Riskutbildningens båda delar är klara och registrerade'], ['k-permit', 'Körkortstillståndet gäller fortfarande'], ['k-eyes', 'Glasögon eller linser om du behöver dem, men inga smarta glasögon med kamera'], ['k-phone', 'Mobilen helt avstängd. Miniräknare finns på plats'], ['k-sleep', 'Du har sovit och ätit']],
+    drive: [['d-id', 'Samma sorts id-handling som vid teoriprovet'], ['d-pass', 'Teoriprovet blev godkänt för mindre än ett år sedan'], ['d-car', 'Bilen är bokad: Trafikverkets eller en trafikskolas'], ['d-gear', 'Du har övat i samma sorts bil, manuell eller automat'], ['d-eyes', 'Glasögon eller linser om du behöver dem, men inga smarta glasögon med kamera'], ['d-shoes', 'Skor som du brukar köra i'], ['d-check', 'Du har repeterat säkerhetskontrollen'], ['d-sleep', 'Du har sovit och ätit']],
+    course: ['Förarprövaren möter dig och ni går till bilen tillsammans. Är du nervös så säg det. Det är mycket vanligt, och då kan ni prata en stund innan ni börjar.', '**Säkerhetskontroll.** Du får kontrollera några saker: belysning, signalhorn, vindrutetorkare, styrning, bromsar, däck, vätskor eller varningslampor. Är något fel berättar du vad du skulle göra. Når du inte eller klarar du inte något ber du om hjälp.', 'Du ställer in stolen, nackskyddet, ratten, speglarna och bältet.', '**Särskild manövrering.** Något av det här: effektiv bromsning från minst 50 km/h, parkering, backning, start i lutning, vändning eller start från vägkant.', '**Körning i trafik** i tätort och på landsväg, kanske också på motorväg. En del av tiden kör du självständigt mot ett mål som du känner till eller som är skyltat.', 'Förarprövaren kan ställa frågor om något som hände på vägen.'],
+    judge: ['Fordonskännedom', 'Manövrering', 'Miljö och sparsam körning', 'Trafikregler', 'Trafiksäkerhet och beteende'],
+    know: ['Ett enstaka motorstopp gör dig inte underkänd. Starta lugnt igen.', 'En felkörning gör dig inte underkänd. Vänd när det är säkert och fortsätt.', 'För låg hastighet **kan** göra dig underkänd, eftersom det kan visa att du planerar dåligt.', 'Du får använda backkameran, men bara som komplement till att titta runt dig.', 'Det är normalt med två förarprövare i bilen. Den ena kan vara under utbildning.']
   };
 
-  const SUPERVISOR = ['You count as the driver. The rules on alcohol, tiredness and phones apply to you.', 'Bring your certificate. The learner brings the permit and ID. The ÖVNINGSKÖR sign sits at the back.', 'Agree on one new thing before you start, and pick a place that suits it.', 'Say directions early and calmly: “Turn right at the next junction.”', 'Look in the mirrors yourself, all the time.', 'Afterwards, let the learner tell you first what went well and what to try next time.'];
+  const SUPERVISOR = ['Du räknas som förare. Reglerna om alkohol, trötthet och mobil gäller dig.', 'Ta med handledarbeviset. Eleven tar med körkortstillståndet och legitimation. Skylten ÖVNINGSKÖR sitter bak.', 'Bestäm en ny sak att öva på innan ni startar, och välj en plats som passar.', 'Säg vart ni ska tidigt och lugnt: ”Sväng höger i nästa korsning.”', 'Titta själv i speglarna, hela tiden.', 'Låt eleven berätta först efteråt: vad gick bra, och vad ska ni öva på nästa gång?'];
 
   const SOURCES = [
-    ['Trafikverket', [['Tests for category B', TV + 'ta-korkort/personbil-och-latt-lastbil/'], ['The driving test', TV + 'ta-korkort/personbil-och-latt-lastbil/sa-gar-korprovet-till/'], ['Theory test in other languages', TV + 'ta-korkort/personbil-och-latt-lastbil/teoriprovet-pa-annat-sprak/'], ['Before the test', TV + 'ta-korkort/fore-provet/'], ['Prices', TV + 'boka-betala-och-avboka-prov/priser/'], ['Road safety', 'https://www.trafikverket.se/resa-och-trafik/trafiksakerhet/sakerhet-pa-vag/'], ['Level crossings', 'https://www.trafikverket.se/resa-och-trafik/trafiksakerhet/sakerhet-vid-jarnvag/sakerhet-vid-plankorsningar/']]],
-    ['Transportstyrelsen', [['Learner’s permit', TS + 'korkortstillstand/'], ['Practice driving', TS + 'handledarskap-och-ovningskorning/ovningskora/'], ['Risk training', TS + 'riskutbildning/riskutbildning-bil/'], ['Road signs', 'https://www.transportstyrelsen.se/sv/vagtrafik/trafikregler-och-vagmarken/vagmarken/'], ['Winter tyres', 'https://www.transportstyrelsen.se/sv/vagtrafik/fordon/fordonsregler/dack/vinterdack/'], ['Curriculum for category B', 'https://www.transportstyrelsen.se/TSFS/TSFS%202011_20.pdf']]],
-    ['The law', [['Trafikförordningen, traffic rules', 'https://www.riksdagen.se/sv/dokument-och-lagar/dokument/svensk-forfattningssamling/trafikforordning-19981276_sfs-1998-1276/'], ['Körkortslagen, licences', 'https://www.riksdagen.se/sv/dokument-och-lagar/dokument/svensk-forfattningssamling/korkortslag-1998488_sfs-1998-488/'], ['Vägmärkesförordningen, signs', 'https://www.riksdagen.se/sv/dokument-och-lagar/dokument/svensk-forfattningssamling/vagmarkesforordning-200790_sfs-2007-90/'], ['Trafikbrottslagen, traffic crimes', 'https://www.riksdagen.se/sv/dokument-och-lagar/dokument/svensk-forfattningssamling/lag-1951649-om-straff-for-vissa-trafikbrott_sfs-1951-649/']]],
-    ['Also', [['NTF, questions and answers', 'https://ntf.se/fragor-och-svar/bil/'], ['1177, first aid', 'https://www.1177.se/olyckor--skador/akuta-rad---forsta-hjalpen/']]]
+    ['Trafikverket', [['Prov för personbil och lätt lastbil', TV + 'ta-korkort/personbil-och-latt-lastbil/'], ['Så går körprovet till', TV + 'ta-korkort/personbil-och-latt-lastbil/sa-gar-korprovet-till/'], ['Teoriprovet på annat språk', TV + 'ta-korkort/personbil-och-latt-lastbil/teoriprovet-pa-annat-sprak/'], ['Före provet', TV + 'ta-korkort/fore-provet/'], ['Priser', TV + 'boka-betala-och-avboka-prov/priser/'], ['Säkerhet på väg', 'https://www.trafikverket.se/resa-och-trafik/trafiksakerhet/sakerhet-pa-vag/'], ['Säkerhet i vägtunnlar', 'https://www.trafikverket.se/resa-och-trafik/trafiksakerhet/sakerhet-pa-vag/sakerhet-i-vagtunnlar/'], ['Säkerhet vid plankorsningar', 'https://www.trafikverket.se/resa-och-trafik/trafiksakerhet/sakerhet-vid-jarnvag/sakerhet-vid-plankorsningar/']]],
+    ['Transportstyrelsen', [['Körkortstillstånd', TS + 'korkortstillstand/'], ['Övningsköra', TS + 'handledarskap-och-ovningskorning/ovningskora/'], ['Riskutbildning', TS + 'riskutbildning/riskutbildning-bil/'], ['Nytt körkort efter återkallelse', 'https://www.transportstyrelsen.se/sv/vagtrafik/korkort/forlorat-korkort/nytt-korkort-efter-aterkallelse/'], ['Vägmärken', 'https://www.transportstyrelsen.se/sv/vagtrafik/trafikregler-och-vagmarken/vagmarken/'], ['Vinterdäck', 'https://www.transportstyrelsen.se/sv/vagtrafik/fordon/fordonsregler/dack/vinterdack/'], ['Kursplan för behörighet B', 'https://www.transportstyrelsen.se/TSFS/TSFS%202011_20.pdf']]],
+    ['Lagar och förordningar', [['Trafikförordningen', SFS + 'trafikforordning-19981276_sfs-1998-1276/'], ['Förordningen om vägtrafikdefinitioner', SFS + 'forordning-2001651-om-vagtrafikdefinitioner_sfs-2001-651/'], ['Vägmärkesförordningen', SFS + 'vagmarkesforordning-200790_sfs-2007-90/'], ['Körkortslagen', SFS + 'korkortslag-1998488_sfs-1998-488/'], ['Lagen om straff för vissa trafikbrott', SFS + 'lag-1951649-om-straff-for-vissa-trafikbrott_sfs-1951-649/']]],
+    ['Mer', [['NTF, frågor och svar', 'https://ntf.se/fragor-och-svar/bil/'], ['1177, första hjälpen', 'https://www.1177.se/olyckor--skador/akuta-rad---forsta-hjalpen/']]]
   ];
 
   Object.assign(window.KK, { ROAD: { STEPS, COSTS, CHANGES, STAGES, CONDITIONS, TESTDAY, SUPERVISOR, SOURCES } });

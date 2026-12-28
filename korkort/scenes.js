@@ -28,7 +28,7 @@
     parked: { len: 44, w: 23, draw: () => '<rect x="-11.500" y="-22" width="23" height="44" rx="7" fill="var(--sc-parked)" stroke="var(--sc-edge)" stroke-width="1.500"/><path d="M-8.500-10Q0-15 8.500-10L7.500-3.500H-7.500z" fill="var(--sc-glass)"/>' }
   };
   const label = (x, y, t, me) => me
-    ? `<g><rect x="${x - 15}" y="${y - 9}" width="30" height="18" rx="9" fill="var(--sc-me)"/><text x="${x}" y="${y + 4.500}" text-anchor="middle" class="sc-t" fill="var(--sc-me-ink)">You</text></g>`
+    ? `<g><rect x="${x - 15}" y="${y - 9}" width="30" height="18" rx="9" fill="var(--sc-me)"/><text x="${x}" y="${y + 4.500}" text-anchor="middle" class="sc-t" fill="var(--sc-me-ink)">Du</text></g>`
     : `<g><circle cx="${x}" cy="${y}" r="10" fill="var(--sc-tag)"/><text x="${x}" y="${y + 4.500}" text-anchor="middle" class="sc-t" fill="var(--sc-tag-ink)">${t}</text></g>`;
   const colour = a => a.me ? 'var(--sc-me)' : a.k === 'bus' ? 'var(--sc-bus)' : 'var(--sc-other)';
   const arrowPath = (d, me, deg = 0, alt = false) => `<g${deg ? ` transform="rotate(${deg} ${C} ${C})"` : ''}><path d="${d}" fill="none" stroke="${me ? 'var(--sc-me)' : alt ? 'var(--sc-alt)' : 'var(--sc-path)'}" stroke-width="${alt ? 5 : 4}" stroke-dasharray="8 6" marker-end="url(#${me ? 'ME' : alt ? 'AL' : 'OT'})"/></g>`;
@@ -120,22 +120,22 @@
 
   const X = { N: 'road', E: 'road', S: 'road', W: 'road' };
   const SCENES = {
-    right1: { cap: 'No signs: A comes from your right, so A goes first.', svg: () => junction({ title: 'Crossroads without signs. You drive north, A comes from the right.', arms: X, actors: [{ at: 'S', go: 'N', me: 1 }, { at: 'E', go: 'W', id: 'A' }] }) },
-    right2: { cap: 'You come from A’s right, so A waits.', svg: () => junction({ title: 'Crossroads without signs. You drive north, A comes from the left.', arms: X, actors: [{ at: 'S', go: 'N', me: 1 }, { at: 'W', go: 'E', id: 'A' }] }) },
-    left: { cap: 'You turn left: oncoming A goes first.', svg: () => junction({ title: 'You turn left. A comes towards you and drives straight on.', arms: X, actors: [{ at: 'S', go: 'W', me: 1 }, { at: 'N', go: 'S', id: 'A' }] }) },
-    exit: { cap: 'You drive out of a petrol station, over the pavement: everyone else goes first.', svg: () => junction({ title: 'You drive out from an exit. A comes along the road from the left.', arms: { W: 'road', E: 'road', S: 'exit' }, actors: [{ at: 'S', go: 'E', me: 1, back: 18 }, { at: 'W', go: 'E', id: 'A' }] }) },
-    exit2: { cap: 'A comes out of a property and waits, although A comes from your right.', svg: () => junction({ title: 'You drive straight on. A comes out of a property on the right.', arms: { N: 'road', S: 'road', E: 'exit' }, actors: [{ at: 'S', go: 'N', me: 1 }, { at: 'E', go: 'S', id: 'A', back: 18 }] }) },
-    three: { cap: 'B has nobody on the right and goes first. Then A, then you.', svg: () => junction({ title: 'Crossroads without signs. You come from the south, A from the east, B from the north.', arms: X, actors: [{ at: 'S', go: 'N', me: 1 }, { at: 'E', go: 'W', id: 'A' }, { at: 'N', go: 'S', id: 'B' }] }) },
-    main: { cap: 'You are on the priority road: A waits.', svg: () => junction({ title: 'You drive on a priority road. A waits at a give-way sign on the right.', arms: X, signs: { S: ['B4'], E: ['B1'] }, actors: [{ at: 'S', go: 'N', me: 1 }, { at: 'E', go: 'W', id: 'A' }] }) },
-    mainleft: { cap: 'A first, then you, then B.', svg: () => junction({ title: 'You turn left from a priority road. A comes towards you. B waits on the side road.', arms: X, signs: { S: ['B4'], E: ['B1'] }, actors: [{ at: 'S', go: 'W', me: 1 }, { at: 'N', go: 'S', id: 'A' }, { at: 'E', go: 'W', id: 'B' }] }) },
-    bend: { cap: 'The thick line shows the priority road. A follows it and goes first.', svg: () => junction({ title: 'You come from the south on a road with a give-way sign. A follows the priority road from the north to the east.', arms: X, signs: { S: ['B1', 'T15x'] }, actors: [{ at: 'S', go: 'N', me: 1 }, { at: 'N', go: 'E', id: 'A' }] }) },
-    tee: { cap: 'No signs: A comes from your right and goes first, also from a small street.', svg: () => junction({ title: 'T-junction without signs. You drive straight on, A comes from the side street on the right.', arms: { N: 'road', S: 'road', E: 'road' }, actors: [{ at: 'S', go: 'N', me: 1 }, { at: 'E', go: 'S', id: 'A' }] }) },
-    round: { cap: 'A is already in the roundabout and goes first.', svg: () => roundabout({ title: 'You are about to enter a roundabout. A is already in it, coming from your left.' }) },
-    bike: { cap: 'You turn across C’s path: let the cyclist pass.', svg: () => junction({ title: 'You turn right. Cyclist C rides straight on along the cycle path beside the road.', arms: { N: 'road', S: 'road', E: 'road' }, bikePath: 1, after: Array.from({ length: 6 }, (_, i) => `<path d="M${C + HALF + 4} ${C - HALF + 3 + i * 13}h5v5h-5zM${C + HALF + 25} ${C - HALF + 3 + i * 13}h5v5h-5z" fill="var(--sc-line)"/>`).join(''), actors: [{ at: 'S', go: 'E', me: 1 }, { k: 'bike', id: 'C', xy: [C + HALF + 17, 212, 0], tag: [C + HALF + 44, 214], d: `M${C + HALF + 17} 192V84` }] }) },
-    ped: { cap: 'You turn: the pedestrian goes first.', svg: () => junction({ title: 'You turn right. A pedestrian crosses the road you are entering.', arms: X, zebra: ['E'], actors: [{ at: 'S', go: 'E', me: 1 }, { k: 'ped', id: 'P', xy: [C + HALF + 23, 98, 0], tag: [C + HALF + 48, 92], d: `M${C + HALF + 23} 110V196` }] }) },
-    bus: { cap: 'The limit is 50 and the bus signals: let it out.', svg: () => busStop('The limit is 50. A bus in a bus bay ahead of you signals to pull out.') },
-    narrow: { cap: 'The parked car is on your side: you wait.', svg: () => narrow('me', 'Narrow street with a parked car on your side. A comes towards you.') },
-    narrow2: { cap: 'The parked car is on A’s side: A waits.', svg: () => narrow('a', 'Narrow street with a parked car on A’s side. A comes towards you.') }
+    right1: { cap: 'Inga märken: A kommer från höger, så A kör först.', svg: () => junction({ title: 'Korsning utan vägmärken. Du kör rakt fram, och A kommer från höger.', arms: X, actors: [{ at: 'S', go: 'N', me: 1 }, { at: 'E', go: 'W', id: 'A' }] }) },
+    right2: { cap: 'För A kommer du från höger, så A väntar.', svg: () => junction({ title: 'Korsning utan vägmärken. Du kör rakt fram, och A kommer från vänster.', arms: X, actors: [{ at: 'S', go: 'N', me: 1 }, { at: 'W', go: 'E', id: 'A' }] }) },
+    left: { cap: 'Du svänger vänster: A, som du möter, kör först.', svg: () => junction({ title: 'Du svänger vänster. A kommer emot dig och kör rakt fram.', arms: X, actors: [{ at: 'S', go: 'W', me: 1 }, { at: 'N', go: 'S', id: 'A' }] }) },
+    exit: { cap: 'Du kör ut från en bensinstation, över trottoaren: du väjer för alla.', svg: () => junction({ title: 'Du kör ut från en utfart. A kommer på vägen från vänster.', arms: { W: 'road', E: 'road', S: 'exit' }, actors: [{ at: 'S', go: 'E', me: 1, back: 18 }, { at: 'W', go: 'E', id: 'A' }] }) },
+    exit2: { cap: 'A kör ut från en fastighet och väntar, fast A kommer från höger.', svg: () => junction({ title: 'Du kör rakt fram. A kör ut från en fastighet till höger.', arms: { N: 'road', S: 'road', E: 'exit' }, actors: [{ at: 'S', go: 'N', me: 1 }, { at: 'E', go: 'S', id: 'A', back: 18 }] }) },
+    three: { cap: 'B har ingen till höger och kör först. Sedan A, sedan du.', svg: () => junction({ title: 'Korsning utan vägmärken. Du kommer från söder, A från öster och B från norr.', arms: X, actors: [{ at: 'S', go: 'N', me: 1 }, { at: 'E', go: 'W', id: 'A' }, { at: 'N', go: 'S', id: 'B' }] }) },
+    main: { cap: 'Du kör på en huvudled: A väntar.', svg: () => junction({ title: 'Du kör på en huvudled. A väntar vid märket för väjningsplikt till höger.', arms: X, signs: { S: ['B4'], E: ['B1'] }, actors: [{ at: 'S', go: 'N', me: 1 }, { at: 'E', go: 'W', id: 'A' }] }) },
+    mainleft: { cap: 'A först, sedan du, sedan B.', svg: () => junction({ title: 'Du svänger vänster från en huvudled. A kommer emot dig. B väntar på sidovägen.', arms: X, signs: { S: ['B4'], E: ['B1'] }, actors: [{ at: 'S', go: 'W', me: 1 }, { at: 'N', go: 'S', id: 'A' }, { at: 'E', go: 'W', id: 'B' }] }) },
+    bend: { cap: 'Det breda strecket visar huvudleden. A följer den och kör först.', svg: () => junction({ title: 'Du kommer från söder på en väg med väjningsplikt. A följer huvudleden från norr till öster.', arms: X, signs: { S: ['B1', 'T15x'] }, actors: [{ at: 'S', go: 'N', me: 1 }, { at: 'N', go: 'E', id: 'A' }] }) },
+    tee: { cap: 'Inga märken: A kommer från höger och kör först, även från en liten gata.', svg: () => junction({ title: 'T-korsning utan vägmärken. Du kör rakt fram, och A kommer från sidogatan till höger.', arms: { N: 'road', S: 'road', E: 'road' }, actors: [{ at: 'S', go: 'N', me: 1 }, { at: 'E', go: 'S', id: 'A' }] }) },
+    round: { cap: 'A är redan i cirkulationsplatsen och kör först.', svg: () => roundabout({ title: 'Du ska köra in i en cirkulationsplats. A är redan inne i den och kommer från vänster.' }) },
+    bike: { cap: 'Du svänger över cykelpassagen: släpp fram cyklisten C.', svg: () => junction({ title: 'Du svänger höger. Cyklisten C ska rakt fram på cykelbanan bredvid vägen.', arms: { N: 'road', S: 'road', E: 'road' }, bikePath: 1, after: Array.from({ length: 6 }, (_, i) => `<path d="M${C + HALF + 4} ${C - HALF + 3 + i * 13}h5v5h-5zM${C + HALF + 25} ${C - HALF + 3 + i * 13}h5v5h-5z" fill="var(--sc-line)"/>`).join(''), actors: [{ at: 'S', go: 'E', me: 1 }, { k: 'bike', id: 'C', xy: [C + HALF + 17, 212, 0], tag: [C + HALF + 44, 214], d: `M${C + HALF + 17} 192V84` }] }) },
+    ped: { cap: 'Du svänger: den gående går först.', svg: () => junction({ title: 'Du svänger höger. En gående korsar vägen som du kör in på.', arms: X, zebra: ['E'], actors: [{ at: 'S', go: 'E', me: 1 }, { k: 'ped', id: 'P', xy: [C + HALF + 23, 98, 0], tag: [C + HALF + 48, 92], d: `M${C + HALF + 23} 110V196` }] }) },
+    bus: { cap: 'Gränsen är 50 och bussen blinkar: släpp ut den.', svg: () => busStop('Gränsen är 50. En buss vid en hållplats framför dig blinkar för att köra ut.') },
+    narrow: { cap: 'Den parkerade bilen står på din sida: du väntar.', svg: () => narrow('me', 'Smal gata med en parkerad bil på din sida. A kommer emot dig.') },
+    narrow2: { cap: 'Den parkerade bilen står på A:s sida: A väntar.', svg: () => narrow('a', 'Smal gata med en parkerad bil på A:s sida. A kommer emot dig.') }
   };
   /* extra plate for the bend scene: thick line from the north (top) to the east (right) */
   signSvg.set('T15x', `<svg viewBox="0 0 90 90" aria-hidden="true" focusable="false"><rect width="90" height="90" rx="5" fill="#e12d39"/><rect x="4" y="4" width="82" height="82" rx="3" fill="#ffd500"/><path d="M45 10V38Q45 45 52 45H81" fill="none" stroke="#101214" stroke-width="13"/><path d="M8 45H38M45 82V52" fill="none" stroke="#101214" stroke-width="5"/></svg>`);
@@ -147,15 +147,15 @@
   const strip = (title, inner, w = 340) => `<svg viewBox="0 18 ${w} 100" role="img" aria-label="${title}"><rect y="20" width="${w}" height="60" fill="var(--sc-road)"/><path d="M0 50H${w}" stroke="var(--sc-line)" stroke-width="2" stroke-dasharray="12 9"/><rect y="80" width="${w}" height="12" fill="var(--sc-walk)"/>${inner}<path d="M12 65h34m-8-5 8 5-8 5" stroke="var(--sc-line)" stroke-width="2.500" fill="none"/></svg>`;
   const FIGS = {
     parking: () => `<div class="fig-grid">
-      <figure>${strip('10 metres before a crossing', block(100, 146) + [206, 214, 222, 230, 238].map(x => `<rect x="${x}" y="22" width="4.500" height="56" fill="var(--sc-line)"/>`).join('') + dim(100, 204, 108, '10 m'))}<figcaption>Pedestrian or cycle crossing: on it and 10 m before</figcaption></figure>
-      <figure>${strip('10 metres from a junction', `<rect x="150" y="80" width="60" height="38" fill="var(--sc-road)"/><rect x="150" y="50" width="60" height="30" fill="var(--bad)" opacity=".22"/>` + block(60, 90) + block(210, 90) + dim(60, 150, 108, '10 m') + dim(210, 300, 108, '10 m'))}<figcaption>Junction: in it and 10 m from the edge of the crossing road</figcaption></figure>
-      <figure>${strip('20 metres before and 5 metres after a bus stop sign', block(50, 208) + `<path d="M216 80V62" stroke="var(--ink-2)" stroke-width="3"/>` + placeSign('E22', 216, 54, 34) + dim(50, 216, 108, '20 m') + dim(216, 258, 108, '5 m'))}<figcaption>Bus stop: 20 m before and 5 m after the sign</figcaption></figure>
-      <figure>${strip('30 metres from a level crossing', block(20, 262) + `<path d="M284 20V92M300 20V92" stroke="var(--sc-line)" stroke-width="3"/>` + [26, 38, 50, 62, 74, 86].map(y => `<path d="M278 ${y}H306" stroke="var(--sc-line)" stroke-width="3" opacity=".6"/>`).join('') + dim(20, 280, 108, '30 m: no parking'))}<figcaption>Level crossing: no parking within 30 m, on either side</figcaption></figure></div>`,
-    blind: () => `<figure class="fig-one"><svg viewBox="0 0 360 190" role="img" aria-label="Your car from above. The mirrors show the road behind, but not the areas diagonally behind you on both sides."><rect width="360" height="190" rx="8" fill="var(--sc-road)"/><path d="M0 63H360M0 127H360" stroke="var(--sc-line)" stroke-width="2" stroke-dasharray="14 10"/>
+      <figure>${strip('10 meter före ett övergångsställe', block(100, 146) + [206, 214, 222, 230, 238].map(x => `<rect x="${x}" y="22" width="4.500" height="56" fill="var(--sc-line)"/>`).join('') + dim(100, 204, 108, '10 m'))}<figcaption>Övergångsställe, cykelpassage och cykelöverfart: på platsen och 10 m före</figcaption></figure>
+      <figure>${strip('10 meter från en korsning', `<rect x="150" y="80" width="60" height="38" fill="var(--sc-road)"/><rect x="150" y="50" width="60" height="30" fill="var(--bad)" opacity=".22"/>` + block(60, 90) + block(210, 90) + dim(60, 150, 108, '10 m') + dim(210, 300, 108, '10 m'))}<figcaption>Vägkorsning: i den och inom 10 m från den korsande körbanans ytterkant</figcaption></figure>
+      <figure>${strip('20 meter före och 5 meter efter märket för busshållplats', block(50, 208) + `<path d="M216 80V62" stroke="var(--ink-2)" stroke-width="3"/>` + placeSign('E22', 216, 54, 34) + dim(50, 216, 108, '20 m') + dim(216, 258, 108, '5 m'))}<figcaption>Busshållplats: 20 m före och 5 m efter märket</figcaption></figure>
+      <figure>${strip('30 meter från en plankorsning', block(20, 262) + `<path d="M284 20V92M300 20V92" stroke="var(--sc-line)" stroke-width="3"/>` + [26, 38, 50, 62, 74, 86].map(y => `<path d="M278 ${y}H306" stroke="var(--sc-line)" stroke-width="3" opacity=".6"/>`).join('') + dim(20, 280, 108, '30 m: parkera inte'))}<figcaption>Plankorsning: förbjudet att parkera inom 30 m, på båda sidor</figcaption></figure></div>`,
+    blind: () => `<figure class="fig-one"><svg viewBox="0 0 360 190" role="img" aria-label="Din bil sedd ovanifrån. Speglarna visar vägen bakom, men inte områdena snett bakom dig på båda sidor."><rect width="360" height="190" rx="8" fill="var(--sc-road)"/><path d="M0 63H360M0 127H360" stroke="var(--sc-line)" stroke-width="2" stroke-dasharray="14 10"/>
       <path d="M222 84 0 34V72L218 88zM222 106 0 156V118L218 102z" fill="var(--accent)" opacity=".34"/><path d="M196 95 0 78V112z" fill="var(--accent)" opacity=".5"/>
       <path d="M216 82V8H92Q98 44 146 66zM216 108V182H92Q98 146 146 124z" fill="var(--bad)" opacity=".45"/>
       <g transform="translate(216 95) rotate(90)">${VEH.car.draw('var(--sc-me)')}</g><g transform="translate(168 32) rotate(90)">${VEH.car.draw('var(--sc-other)')}</g>
-      <text x="168" y="37" text-anchor="middle" class="sc-t" fill="var(--sc-tag-ink)">A</text><text x="272" y="99" class="fg-l">You</text><text x="60" y="100" class="fg-l" text-anchor="middle">mirrors</text><text x="236" y="36" class="fg-l">blind spot</text><text x="236" y="164" class="fg-l">blind spot</text></svg><figcaption>A is right beside you, and no mirror shows it. Only a look over the shoulder does.</figcaption></figure>`,
+      <text x="168" y="37" text-anchor="middle" class="sc-t" fill="var(--sc-tag-ink)">A</text><text x="272" y="99" class="fg-l">Du</text><text x="60" y="100" class="fg-l" text-anchor="middle">speglarna</text><text x="236" y="36" class="fg-l">döda vinkeln</text><text x="236" y="164" class="fg-l">döda vinkeln</text></svg><figcaption>A är precis bredvid dig och syns inte i någon spegel. Du ser den bara om du tittar över axeln.</figcaption></figure>`,
     lamps: () => {
       const I = {
         oil: '<path d="M8 30h26l12-8 4 4-9 10H20l-8 8H8zM18 26h14M25 26v-5M20 21h10"/><path d="M50 33q3 5 0 7-3-2 0-7z" fill="currentColor"/>',
@@ -172,20 +172,20 @@
         fog: '<path d="M28 16q-18 2-18 14t18 14q4-14 0-28zM34 18h16M35 26h16M35 34h16M34 42h16M43 12q-4 9 0 18t0 18"/>'
       };
       const rows = [
-        ['r', 'oil', 'Oil pressure', 'Oljetryck', 'Stop at once and switch off the engine'],
-        ['r', 'temp', 'Engine too hot', 'Motortemperatur', 'Stop, switch off, let it cool. Don’t open the cap'],
-        ['r', 'brake', 'Brakes', 'Bromsar', 'Parking brake on? If not: too little brake fluid or a fault. Don’t drive'],
-        ['r', 'batt', 'No charging', 'Laddning', 'Drive to a workshop with as little power use as you can'],
-        ['r', 'bag', 'Airbag', 'Krockkudde', 'It may not work. Book a workshop'],
-        ['y', 'eng', 'Engine, exhaust', 'Motorlampa', 'Drive gently and book a workshop'],
-        ['y', 'abs', 'ABS', 'Låsningsfria bromsar', 'The brakes work, but the wheels can lock'],
-        ['y', 'esc', 'Stability control', 'Antisladd', 'Flashing: it is working now, the road is slippery'],
-        ['y', 'tyre', 'Tyre pressure', 'Däcktryck', 'Check the tyres as soon as you can'],
-        ['y', 'fog', 'Rear fog light', 'Dimbakljus', 'Turn it off when the view clears'],
-        ['b', 'main', 'Main beam', 'Helljus', 'Dip it when you meet someone'],
-        ['g', 'dip', 'Dipped beam', 'Halvljus', 'On, as it should be']
+        ['r', 'oil', 'Oljetryck', 'Stanna direkt och stäng av motorn'],
+        ['r', 'temp', 'Motortemperatur', 'Motorn är för varm. Stanna, stäng av den och låt den svalna. Öppna inte locket'],
+        ['r', 'brake', 'Bromsar', 'Är parkeringsbromsen åtdragen? Annars är det för lite bromsvätska eller ett fel. Kör inte vidare'],
+        ['r', 'batt', 'Laddning', 'Batteriet laddas inte. Kör till en verkstad och använd så lite ström som möjligt'],
+        ['r', 'bag', 'Krockkudde', 'Den kanske inte fungerar. Boka tid på en verkstad'],
+        ['y', 'eng', 'Motor och avgasrening', 'Kör försiktigt och boka tid på en verkstad'],
+        ['y', 'abs', 'Låsningsfria bromsar', 'Bromsarna fungerar, men hjulen kan låsa sig'],
+        ['y', 'esc', 'Antisladdsystem', 'Blinkar lampan arbetar systemet. Vägen är hal'],
+        ['y', 'tyre', 'Däcktryck', 'Kontrollera däcken så snart du kan'],
+        ['y', 'fog', 'Dimbakljus', 'Släck det när sikten blir bättre'],
+        ['b', 'main', 'Helljus', 'Blända av när du möter någon'],
+        ['g', 'dip', 'Halvljus', 'Tänt, som det ska vara']
       ];
-      return `<ul class="lamps">${rows.map(([c, i, en, sv, d]) => `<li><span class="lamp ${c}"><svg viewBox="0 0 60 60" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[i]}</svg></span><span><b>${en}</b> <i lang="sv">${sv}</i><br>${d}</span></li>`).join('')}</ul>`;
+      return `<ul class="lamps">${rows.map(([c, i, sv, d]) => `<li><span class="lamp ${c}"><svg viewBox="0 0 60 60" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[i]}</svg></span><span><b>${sv}</b><br>${d}</span></li>`).join('')}</ul>`;
     }
   };
 

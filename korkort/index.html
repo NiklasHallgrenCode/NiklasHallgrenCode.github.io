@@ -1,11 +1,11 @@
 <!doctype html>
-<html lang="en">
+<html lang="sv">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
 <meta name="darkreader-lock">
-<title>Körkort: your road to a Swedish driving licence</title>
+<title>Din väg till körkort</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect x='18' y='18' width='64' height='64' rx='8' transform='rotate(45 50 50)' fill='%23ffd500' stroke='%23fff' stroke-width='9'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -54,7 +54,6 @@ h1, h2, h3, h4 { font-family: var(--f-head); line-height: 1.15; text-wrap: balan
 h1 { font-weight: 800; font-size: clamp(30px, 4.4vw, 44px); letter-spacing: -.015em; }
 h2 { font-weight: 800; font-size: 21px; letter-spacing: -.005em; }
 h3 { font-weight: 700; font-size: 18px; }
-i[lang="sv"] { color: var(--ink-2); }
 summary { cursor: pointer; }
 details.panel:not([open]) { gap: 0; }
 
@@ -154,7 +153,6 @@ kbd { font: 600 12px/1.4 var(--f-body); padding: 0 5px; border: 1px solid curren
 .step summary { list-style: none; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 12px; align-items: start; }
 .step summary::-webkit-details-marker { display: none; }
 .step h3 { font-size: 20px; }
-.step h3 i { display: block; font: italic 400 15.5px/1.35 var(--f-body); letter-spacing: 0; }
 .step h4 { font-size: 16px; margin-top: 4px; }
 .step.done h3 { color: var(--ink-2); }
 .step summary .chips { grid-column: 1 / -1; }
@@ -196,8 +194,7 @@ details[open] > summary .chev { transform: rotate(180deg); }
 .lessons a[aria-current] { background: var(--accent-soft); }
 .lessons .tick { margin-top: 2px; }
 .lessons b { font-weight: 600; display: block; line-height: 1.3; }
-.lessons i { font-size: 14px; line-height: 1.3; display: block; }
-.lesson { display: grid; gap: 32px; align-items: start; }
+.lesson { display: grid; grid-template-columns: minmax(0, 1fr); gap: 32px; align-items: start; }
 .lesson-side { display: none; }
 @media (min-width: 1000px) {
   .lesson { grid-template-columns: minmax(0, 760px) 310px; justify-content: space-between; }
@@ -205,7 +202,7 @@ details[open] > summary .chev { transform: rotate(180deg); }
   .lesson-side .lessons a { padding-block: 5px; }
 }
 .crumb { font-size: 15px; }
-.text { display: grid; gap: 14px; min-width: 0; font-size: 17px; line-height: 1.55; }
+.text { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; min-width: 0; font-size: 17px; line-height: 1.55; }
 .text > h2 { margin-top: 14px; }
 .text ul, .text ol, .step-b ul { padding-left: 1.25em; display: grid; gap: 6px; }
 .step-b ul { list-style: disc; }
@@ -227,8 +224,7 @@ details[open] > summary .chev { transform: rotate(180deg); }
 .sg:hover { border-color: var(--line-2); }
 .sg-pic { display: grid; place-items: center; width: 100%; height: 88px; }
 .sg-pic svg { max-width: 100%; max-height: 88px; width: 88px; height: 88px; }
-.sg b { font-weight: 600; display: block; }
-.sg i { font-size: 13.5px; display: block; overflow-wrap: anywhere; hyphens: auto; }
+.sg b { font-weight: 600; min-width: 0; max-width: 100%; overflow-wrap: break-word; hyphens: auto; }
 .scenes { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); }
 .scene { max-width: 340px; }
 .scene svg { display: block; width: 100%; height: auto; border-radius: 10px; }
@@ -243,9 +239,9 @@ figcaption { font-size: 15px; color: var(--ink-2); padding-top: 6px; }
 .lamps li { display: flex; gap: 12px; }
 .lamp { width: 52px; height: 52px; flex: none; background: #101417; border-radius: 9px; border: 1px solid var(--line); }
 .lamp.r { color: #ff5a5f; } .lamp.y { color: #ffc928; } .lamp.b { color: #5aaeff; } .lamp.g { color: #3ddc97; }
-.words { display: grid; gap: 0 28px; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); font-size: 16px; }
-.words div { display: flex; justify-content: space-between; gap: 14px; padding: 6px 0; border-top: 1px solid var(--line); }
-.words dt { font-weight: 600; } .words dd { text-align: right; color: var(--ink-2); }
+.words { display: grid; gap: 0 28px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); font-size: 16px; line-height: 1.4; }
+.words div { padding: 8px 0; border-top: 1px solid var(--line); }
+.words dt { font-weight: 600; } .words dd { color: var(--ink-2); }
 .pn { display: grid; gap: 10px; grid-template-columns: repeat(2, minmax(0, 1fr)); padding-top: 8px; }
 .pn a { border: 1px solid var(--line); background: var(--surface); border-radius: 9px; padding: 10px 14px; color: var(--ink); text-decoration: none; font-weight: 600; line-height: 1.3; }
 .pn a:hover { border-color: var(--line-2); }
@@ -259,12 +255,12 @@ figcaption { font-size: 15px; color: var(--ink-2); padding-top: 6px; }
 mark { background: var(--yellow); color: #12181d; border-radius: 2px; }
 .nums { display: grid; gap: 20px; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); align-items: start; }
 @media (max-width: 380px) { .nums { grid-template-columns: minmax(0, 1fr); } }
-.nums dl > div { display: grid; grid-template-columns: 104px minmax(0, 1fr); gap: 12px; padding: 9px 0; border-top: 1px solid var(--line); align-items: baseline; }
+.nums dl > div { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 12px; padding: 9px 0; border-top: 1px solid var(--line); align-items: baseline; }
 .nums dt { font: 800 19px/1.2 var(--f-head); font-variant-numeric: tabular-nums; }
 .nums dd small { display: block; color: var(--ink-2); font-size: 14.5px; }
 
 /* Stopping distance */
-.tool { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px; display: grid; gap: 14px; font-size: 16px; }
+.tool { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; font-size: 16px; }
 .tool .big { font-family: var(--f-head); font-weight: 700; font-size: 20px; line-height: 1.3; }
 .seg { display: grid; gap: 6px; }
 .seg > span { font-size: 14px; font-weight: 600; color: var(--ink-2); }
@@ -340,6 +336,7 @@ dialog::backdrop { background: rgba(8, 12, 15, .55); }
 .flash .front svg { width: 170px; height: 170px; max-width: 100%; }
 .flash .back { display: grid; gap: 6px; justify-items: center; border-top: 1px solid var(--line); padding-top: 16px; width: 100%; }
 .flash .ans { font: 800 clamp(22px, 3.4vw, 32px)/1.2 var(--f-head); color: var(--accent); }
+.flash .ans.long { font: 600 19px/1.4 var(--f-body); color: var(--ink); max-width: 46ch; text-wrap: pretty; }
 .two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 
 /* Mock test */
@@ -376,7 +373,6 @@ dialog::backdrop { background: rgba(8, 12, 15, .55); }
 .skills summary::-webkit-details-marker { display: none; }
 .skills summary:hover b { text-decoration: underline; text-underline-offset: 3px; }
 .skills summary b { font-weight: 600; font-size: 16.5px; line-height: 1.3; display: block; }
-.skills summary i { font-size: 14px; }
 .lvl { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px; }
 .lvl u { height: 10px; border-radius: 3px; border: 1.5px solid var(--line-2); }
 .lvl.l1 u:nth-child(-n+1), .lvl.l2 u:nth-child(-n+2) { background: var(--accent); border-color: var(--accent); }
@@ -418,16 +414,17 @@ legend { font-size: 14px; font-weight: 600; color: var(--ink-2); padding: 0; mar
 @media (max-width: 759px) { #toast { bottom: calc(84px + env(safe-area-inset-bottom, 0px)); width: max-content; } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
 @media (forced-colors: active) { .sbar .plot > i, .bar > span, .pass > span, .lvl u, .legend span::before { forced-color-adjust: none; } }
+@media (max-width: 359px) { .tabs a { padding-inline: 0; font-size: 11.5px; } .skills summary { column-gap: 8px; } }
 </style>
 </head>
 <body>
-<button type="button" class="btn primary skip" data-act="skip">Skip to content</button>
-<header class="bar-top"><div class="wrap bar-in"><a class="brand" id="brand" href="#road">Körkort</a><nav class="tabs" id="tabs" aria-label="Main"></nav></div></header>
-<main class="wrap" id="main" tabindex="-1"><noscript><p style="padding-block:32px">This page needs JavaScript to show the road map, lessons and questions.</p></noscript></main>
+<button type="button" class="btn primary skip" data-act="skip">Hoppa till innehållet</button>
+<header class="bar-top"><div class="wrap bar-in"><a class="brand" id="brand" href="#road">Körkort</a><nav class="tabs" id="tabs" aria-label="Huvudmeny"></nav></div></header>
+<main class="wrap" id="main" tabindex="-1"><noscript><p style="padding-block:32px">Sidan behöver JavaScript för att visa stegen, lektionerna och frågorna.</p></noscript></main>
 <footer class="wrap foot">
-  <p>Facts checked on 28 December 2026. Fees and rules change, so look at the official page before you book or pay. The lessons, drawings and questions were made for this page. They aren’t Trafikverket’s, and the real test uses other questions.</p>
+  <p>Fakta är kontrollerade den 28 december 2026. Avgifter och regler ändras, så titta på den officiella sidan innan du bokar eller betalar. Lektionerna, bilderna och frågorna är gjorda för den här sidan. De kommer inte från Trafikverket, och det riktiga provet har andra frågor.</p>
   <div class="foot-g" id="sources"></div>
-  <div class="row"><button type="button" class="btn" data-act="share">Move my progress to another device</button><button type="button" class="btn quiet" data-act="reset">Start over</button><span>Your progress is saved in this browser only.</span></div>
+  <div class="row"><button type="button" class="btn" data-act="share">Flytta mina framsteg till en annan enhet</button><button type="button" class="btn quiet" data-act="reset">Börja om</button><span>Dina framsteg sparas bara i den här webbläsaren.</span></div>
 </footer>
 <dialog id="dlg"></dialog>
 <div id="toast" role="status" aria-live="polite" hidden></div>
@@ -444,9 +441,11 @@ legend { font-size: 14px; font-weight: 600; color: var(--ink-2); padding: 0; mar
 
   /* ---------- small helpers ---------- */
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const md = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/\*(.+?)\*/g, '<i lang="sv">$1</i>').replace(/\[(.+?)\]\((#[^)]+)\)/g, '<a href="$2">$1</a>');
+  /* a number stays on the same line as its unit, and so do the thousands and the month */
+  const UNIT = /(\d) (?=\d{3}(?!\d)|(?:km|m|cm|mm|kg|ton|kr|kW|mg|liter|dygn|år|procent|promille|grader|min|januari|februari|mars|april|maj|juni|juli|augusti|september|oktober|november|december)(?![\wåäö]))/g;
+  const md = s => esc(s).replace(UNIT, '$1\u00a0').replace(/kl\. (?=\d)/g, 'kl.\u00a0').replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/\[(.+?)\]\((#[^)]+)\)/g, '<a href="$2">$1</a>');
   const strip = s => String(s).replace(/\[(.+?)\]\([^)]+\)/g, '$1').replace(/\*/g, '');
-  const some = (n, one, many = one + 's') => `${n} ${n === 1 ? one : many}`;
+  const some = (n, one, many = one) => `${n} ${n === 1 ? one : many}`;
   const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   const svg = (d, w = 2, box = 24) => `<svg viewBox="0 0 ${box} ${box}" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
   const I = {
@@ -460,22 +459,23 @@ legend { font-size: 14px; font-weight: 600; color: var(--ink-2); padding: 0; mar
   const LESSON = new Map(K.LESSONS.map((l, i) => [l.id, { ...l, i }]));
   const AREA = new Map(K.AREAS.map(a => [a.id, a]));
   const BANK = new Map(K.QUESTIONS.map(q => [q.id, q]));
-  const SKILLS = R.STAGES.flatMap(st => st.skills.map(([id, en, sv, how, ready, les]) => ({ id, en, sv, how, ready, les, st })));
+  const SKILLS = R.STAGES.flatMap(st => st.skills.map(([id, sv, how, ready, les]) => ({ id, sv, how, ready, les, st })));
+  /* sign groups: [official name, what they are for, short name for the filter] */
   const GROUPS = {
-    A: ['Warning signs', 'Varningsmärken', 'Red triangle: danger ahead. Look for it and be ready to slow down.'],
-    B: ['Priority signs', 'Väjningspliktsmärken', 'Who waits and who goes first. Each has a shape of its own.'],
-    C: ['Prohibition signs', 'Förbudsmärken', 'Round with a red border: this is not allowed.'],
-    D: ['Mandatory signs', 'Påbudsmärken', 'Round and blue: this is what you must do.'],
-    E: ['Information signs', 'Anvisningsmärken', 'Mostly square and blue: what kind of road or place this is, and its rules.'],
-    F: ['Colours on direction signs', 'Lokaliseringsmärken för vägvisning', 'The colour tells you what kind of road or place the arrow leads to.'],
-    T: ['Extra plates', 'Tilläggstavlor', 'Sit below another sign and say where, when or for whom it applies.'],
-    M: ['Road markings', 'Vägmarkeringar', 'Painted on the road.'],
-    S: ['Signals, police and markers', 'Signaler, polismans tecken och anordningar', 'Lights, hand signals and the boards that show where the road goes.']
+    A: ['Varningsmärken', 'Trekantiga med röd bård: det finns en fara längre fram. Leta efter den och var beredd att sänka farten.', 'Varning'],
+    B: ['Väjningspliktsmärken', 'Visar vem som ska väja. Märkena för väjningsplikt, stopplikt och huvudled har egna former, så att du känner igen dem även under snö.', 'Väjningsplikt'],
+    C: ['Förbudsmärken', 'Runda med röd bård: det här är förbjudet.', 'Förbud'],
+    D: ['Påbudsmärken', 'Runda och blå: det här måste du göra.', 'Påbud'],
+    E: ['Anvisningsmärken', 'Oftast fyrkantiga och blå: vilken sorts väg eller plats det är och vilka regler som gäller där.', 'Anvisning'],
+    F: ['Lokaliseringsmärken för vägvisning', 'Färgen visar vilken sorts väg eller plats som vägvisaren leder till.', 'Vägvisning'],
+    T: ['Tilläggstavlor', 'Sitter under ett annat märke och visar var, när eller för vem det gäller.', 'Tilläggstavlor'],
+    M: ['Vägmarkeringar', 'Målade på vägen.', 'Vägmarkeringar'],
+    S: ['Signaler, tecken och anordningar', 'Trafiksignaler, polismans tecken och de pilar och skärmar som visar var vägen går.', 'Signaler och tecken']
   };
   const DECKS = {
-    n: { en: 'Numbers', all: K.NUMBERS.flatMap(g => g.items.map(([id, value, what, note]) => ({ id: 'n:' + id, value, what, note, kind: g.en }))) },
-    w: { en: 'Swedish words', all: [...new Map(K.LESSONS.flatMap(l => l.words.map(([sv, en]) => ['w:' + sv, { id: 'w:' + sv, sv, en, les: l.id }]))).values()] },
-    s: { en: 'Road signs', all: K.SIGNS.filter(s => s.g !== 'F').map(s => ({ id: 's:' + s.id, sign: s })) }
+    n: { sv: 'Siffror', all: K.NUMBERS.flatMap(g => g.items.map(([id, value, what, note]) => ({ id: 'n:' + id, value, what, note, kind: g.sv }))) },
+    w: { sv: 'Begrepp', all: K.LESSONS.flatMap(l => l.words.map(([term, means]) => ({ id: 'w:' + term, term, means, les: l.id }))) },
+    s: { sv: 'Vägmärken', all: K.SIGNS.filter(s => s.g !== 'F').map(s => ({ id: 's:' + s.id, sign: s })) }
   };
   const CARD = new Map(Object.values(DECKS).flatMap(d => d.all.map(c => [c.id, c])));
   const EXAM = { n: 70, min: 50, pass: 52, of: 65, mix: { rules: 20, safety: 18, car: 10, env: 6, you: 8 }, signs: 8 };
@@ -499,8 +499,9 @@ legend { font-size: 14px; font-weight: 600; color: var(--ink-2); padding: 0; mar
   const day = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
   const later = (s, y, m = 0) => { const a = day(s), n = new Date(a.getFullYear() + y, a.getMonth() + m, 1); n.setDate(Math.min(a.getDate(), new Date(n.getFullYear(), n.getMonth() + 1, 0).getDate())); return n; };
   const daysTo = d => Math.round((d - day(iso())) / 864e5);
-  const nice = d => (d instanceof Date ? d : day(d)).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
-  const span = n => n >= 730 ? `${Math.floor(n / 365.25)} years left` : n >= 60 ? `${Math.floor(n / 30.4)} months left` : `${some(n, 'day')} left`;
+  const nice = d => (d instanceof Date ? d : day(d)).toLocaleDateString('sv-SE', { day: 'numeric', month: 'long', year: 'numeric' });
+  const DAYS = ['dag', 'dagar'], LESSONS = ['lektion', 'lektioner'], ASKED = ['fråga', 'frågor'];
+  const span = n => n >= 731 ? `${Math.floor(n / 365.25)} år kvar` : n >= 61 ? `${Math.floor(n / 30.4)} månader kvar` : `${some(n, ...DAYS)} kvar`;
   const dayNo = () => { const d = new Date(); return Math.floor((d - d.getTimezoneOffset() * 6e4) / 864e5); };
   const TIMED = R.STEPS.filter(s => s.date).map(s => ({ ...s.date, step: s.id }));
   // passes before 19 August 2026 got the old four months
@@ -509,7 +510,7 @@ legend { font-size: 14px; font-weight: 600; color: var(--ink-2); padding: 0; mar
   /* ---------- progress ---------- */
   const learned = () => K.LESSONS.filter(l => S.learned[l.id]).length;
   const own = () => SKILLS.filter(s => S.skills[s.id] === 3).length;
-  const METER = { theory: () => [learned(), K.LESSONS.length, 'lessons learned'], drive: () => [own(), SKILLS.length, 'skills on your own'] };
+  const METER = { theory: () => [learned(), K.LESSONS.length, 'lektioner klara'], drive: () => [own(), SKILLS.length, 'moment på egen hand'] };
   const done = s => !!S.steps[s.id] || (!!s.meter && METER[s.meter]()[0] === METER[s.meter]()[1]);
   const stepOf = id => R.STEPS.find(s => s.id === id);
   const leftOf = k => done(stepOf(k)) ? 0 : METER[k]()[1] - METER[k]()[0];
@@ -517,8 +518,9 @@ legend { font-size: 14px; font-weight: 600; color: var(--ink-2); padding: 0; mar
   const current = () => R.STEPS.find(s => !done(s) && !(s.meter && METER[s.meter]()[0])) || R.STEPS.find(s => !done(s));
 
   /* ---------- lesson blocks ---------- */
-  const signBtn = id => { const s = SIGN.get(id); return `<button type="button" class="sg" data-sign="${id}"><span class="sg-pic">${s.svg}</span><span><b>${esc(s.en)}</b><i lang="sv">${esc(s.sv)}</i></span></button>`; };
-  const LAB = { key: 'The rule', why: 'Why', tip: 'Memory hook', trap: 'Common trap' };
+  const soft = s => s.replace(/hastighets(?=begr)|nöd(?=upps)|uppställnings(?=plats)/gi, '$&\u00ad'); // lets the longest words break in the right place in a narrow tile
+  const signBtn = id => { const s = SIGN.get(id); return `<button type="button" class="sg" data-sign="${id}"><span class="sg-pic">${s.svg}</span><b>${soft(esc(s.sv))}</b></button>`; };
+  const LAB = { key: 'Viktigt', why: 'Varför?', tip: 'Kom ihåg', trap: 'Se upp' };
   const block = ([t, v], h = 'h2') => {
     if (t === 'p') return `<p>${md(v)}</p>`;
     if (t === 'h') return `<${h}>${md(v)}</${h}>`;
@@ -541,160 +543,163 @@ legend { font-size: 14px; font-weight: 600; color: var(--ink-2); padding: 0; mar
   const until = t => {
     if (!S.dates[t.key]) return '';
     const e = endOf(t), n = daysTo(e);
-    if (t.key === 'licence') return `Probation ends <strong>${nice(e)}</strong>. Renew the card by <strong>${nice(later(S.dates.licence, 10))}</strong>.`;
-    return n < 0 ? `<strong>Ran out ${nice(e)}</strong>` : `Valid until <strong>${nice(e)}</strong>`;
+    if (t.end) return `${t.what} ${n < 0 ? 'slutade' : t.end} den <strong>${nice(e)}</strong>`;
+    return n < 0 ? `<strong>Gick ut den ${nice(e)}</strong>` : `Gäller till den <strong>${nice(e)}</strong>`;
   };
   const field = (d, max) => `<label class="field">${esc(d.label)}<input type="date" data-date="${d.key}" data-key="d-${d.key}" value="${esc(S.dates[d.key] || '')}"${max ? ` max="${iso()}"` : ''}></label>`;
   const stepHtml = (s, i, cur) => {
     const d = done(s), m = s.meter && METER[s.meter]();
-    const chips = [...s.chips, ...(m ? [`${m[0]} of ${m[1]} ${m[2]}`] : [])];
+    const chips = [...s.chips, ...(m ? [`${m[0]} av ${m[1]} ${m[2]}`] : [])];
     return `<li class="step${d ? ' done' : s === cur ? ' now' : ''}" id="st-${s.id}">
-      <button type="button" class="mark" data-act="step" data-id="${s.id}" data-key="m-${s.id}" aria-pressed="${d}" aria-label="Step ${i + 1}, ${esc(s.en)}: done" title="${d ? 'Done. Click to undo' : 'Mark as done'}"><b><span>${d ? I.tick : i + 1}</span></b></button>
+      <button type="button" class="mark" data-act="step" data-id="${s.id}" data-key="m-${s.id}" aria-pressed="${d}" aria-label="Steg ${i + 1}, ${esc(s.sv)}: klart" title="${d ? 'Klart. Klicka för att ångra' : 'Markera som klart'}"><b><span>${d ? I.tick : i + 1}</span></b></button>
       <details id="sd-${s.id}"${s === cur ? ' open' : ''}>
-        <summary><h3>${esc(s.en)}<i lang="sv">${esc(s.sv)}</i></h3><span class="chev">${I.chev}</span><span class="chips">${chips.map(c => `<span class="chip">${esc(c)}</span>`).join('')}</span></summary>
+        <summary><h3>${esc(s.sv)}</h3><span class="chev">${I.chev}</span><span class="chips">${chips.map(c => `<span class="chip">${md(c)}</span>`).join('')}</span></summary>
         <div class="step-b">${m ? bar(m[0], m[1]) : ''}${blocks(s.body, 'h4')}
           ${s.dates ? `<div class="dates">${s.dates.map(x => field(x)).join('')}</div>` : ''}
           ${s.date ? `<div class="dates">${field(s.date, true)}<p>${until(s.date)}</p></div>` : ''}
-          <div class="row">${s.go ? `<a class="btn primary" href="${s.go[0]}">${esc(s.go[1])}</a>` : ''}<button type="button" class="btn${s.go || d ? '' : ' primary'}" data-act="step" data-id="${s.id}" data-key="b-${s.id}">${d ? 'Not done after all' : 'Mark as done'}</button>${s.links.map(([t, u]) => `<a class="btn quiet" href="${u}" target="_blank" rel="noopener">${esc(t)}</a>`).join('')}</div>
+          <div class="row">${s.go ? `<a class="btn primary" href="${s.go[0]}">${esc(s.go[1])}</a>` : ''}<button type="button" class="btn${s.go || d ? '' : ' primary'}" data-act="step" data-id="${s.id}" data-key="b-${s.id}">${d ? 'Markera som inte klart' : 'Markera som klart'}</button>${s.links.map(([t, u]) => `<a class="btn quiet" href="${u}" target="_blank" rel="noopener">${esc(t)}</a>`).join('')}</div>
         </div>
       </details></li>`;
   };
   function warnings() {
-    if (done(stepOf('licence'))) return [];
+    if (done(stepOf('dtest')) || done(stepOf('licence'))) return [];
     const out = [], D = S.dates, today = iso();
-    const tests = [['ktestAt', 'ktest', 'theory test'], ['dtestAt', 'dtest', 'driving test']].filter(([k, s]) => D[k] && D[k] >= today && !done(stepOf(s)));
+    const tests = [['ktestAt', 'ktest', 'teoriprov'], ['dtestAt', 'dtest', 'körprov']].filter(([k, s]) => D[k] && D[k] >= today && !done(stepOf(s)));
     for (const t of TIMED) {
-      if (t.key === 'licence' || !D[t.key]) continue;
+      if (t.end || !D[t.key]) continue;
       const e = endOf(t), n = daysTo(e), hit = t.key !== 'sup' && tests.find(([k]) => day(D[k]) > e && !(t.key === 'ktest' && k === 'ktestAt'));
-      if (n < 0) out.push(`${t.what}: ran out ${nice(e)}. You need a new one.`);
-      else if (hit) out.push(`${t.what} runs out ${nice(e)}, before your ${hit[2]} on ${nice(D[hit[0]])}.`);
-      else if (n <= 60) out.push(`${t.what} runs out ${nice(e)}, in ${some(n, 'day')}.`);
+      if (n < 0) out.push(`${t.what} gick ut den ${nice(e)}. ${t.again}`);
+      else if (hit) out.push(`${t.what} går ut den ${nice(e)}, före ditt ${hit[2]} den ${nice(D[hit[0]])}.`);
+      else if (n <= 60) out.push(`${t.what} går ut ${n ? `den ${nice(e)}, om ${some(n, ...DAYS)}` : 'i dag'}.`);
     }
-    if (D.ktestAt && D.dtestAt && !done(stepOf('ktest')) && D.dtestAt <= D.ktestAt) out.push('The driving test is booked before the theory test. You must pass the theory first.');
-    for (const [k, , name] of tests) for (const r of ['risk1', 'risk2']) if (daysTo(day(D[k])) <= 30 && !done(stepOf(r))) out.push(`${stepOf(r).en.replace('Take r', 'R')} isn’t done, and your ${name} is on ${nice(D[k])}.`);
+    if (D.ktestAt && D.dtestAt && !done(stepOf('ktest')) && D.dtestAt <= D.ktestAt) out.push('Du måste klara teoriprovet före körprovet. Boka om ett av dem.');
+    for (const [k, , name] of tests) for (const r of ['risk1', 'risk2']) if (daysTo(day(D[k])) <= 30 && !done(stepOf(r))) out.push(`Riskutbildning del ${r.at(-1)} är inte klar, och ditt ${name} är den ${nice(D[k])}.`);
     return [...new Set(out)];
   }
   const alerts = () => warnings().map(w => `<div class="alert">${SIGN.get('A40').svg}<p>${esc(w)}</p></div>`).join('');
+  const cardsText = (due, fresh) => [due && `${due} att repetera`, fresh && `${fresh} ${fresh === 1 ? 'nytt' : 'nya'}`].filter(Boolean).join(', ');
   function todayPanel() {
     const rows = [], cur = current(), next = K.LESSONS.find(l => !S.learned[l.id]), sk = SKILLS.find(s => (S.skills[s.id] || 0) < 3), c = cardPlan();
-    for (const [k, s, name] of [['ktestAt', 'ktest', 'Theory test'], ['dtestAt', 'dtest', 'Driving test']]) {
+    for (const [k, s, name] of [['ktestAt', 'ktest', 'Teoriprov'], ['dtestAt', 'dtest', 'Körprov']]) {
       const n = S.dates[k] ? daysTo(day(S.dates[k])) : -1;
-      if (n >= 0 && !done(stepOf(s))) rows.push([name, `${n ? `In ${some(n, 'day')}` : 'Today'}, ${nice(S.dates[k])}`, `#drive/test`]);
+      if (n >= 0 && !done(stepOf(s))) rows.push([name, `${n ? `Om ${some(n, ...DAYS)}` : 'I dag'}, den ${nice(S.dates[k])}`, `#drive/test`]);
     }
-    if (cur) rows.push(['Next step', cur.en, '#road', `data-act="goto" data-id="${cur.id}"`]);
-    if (next && !done(stepOf('theory'))) rows.push(['Next lesson', next.en, '#theory/' + next.id]);
-    if (c.due.length || c.fresh.length) rows.push(['Today’s cards', c.due.length ? `${c.due.length} to repeat, ${c.fresh.length} new` : some(c.fresh.length, 'new card'), '#practise/cards']);
-    if (sk && done(stepOf('team')) && !done(stepOf('drive'))) rows.push(['Next in the car', sk.en, '#drive', `data-act="toskill" data-id="${sk.id}"`]);
-    return `<section class="panel today"><h2>Today</h2>${alerts()}${rows.length ? `<ul class="todo">${rows.map(([k, v, h, x = '']) => `<li><a href="${h}" ${x}><span class="k">${esc(k)}</span><span class="v">${esc(v)}</span>${I.chev}</a></li>`).join('')}</ul>` : '<p>Framme! You have done everything on this page.</p>'}</section>`;
+    if (cur) rows.push(['Nästa steg', cur.sv, '#road', `data-act="goto" data-id="${cur.id}"`]);
+    if (next && !done(stepOf('theory'))) rows.push(['Nästa lektion', next.sv, '#theory/' + next.id]);
+    if (c.due.length || c.fresh.length) rows.push(['Dagens kort', cardsText(c.due.length, c.fresh.length), '#practise/cards']);
+    if (sk && done(stepOf('team')) && !done(stepOf('drive'))) rows.push(['Nästa moment i bilen', sk.sv, '#drive', `data-act="toskill" data-id="${sk.id}"`]);
+    return `<section class="panel today"><h2>I dag</h2>${alerts()}${rows.length ? `<ul class="todo">${rows.map(([k, v, h, x = '']) => `<li><a href="${h}" ${x}><span class="k">${esc(k)}</span><span class="v">${esc(v)}</span>${I.chev}</a></li>`).join('')}</ul>` : '<p>Framme! Du har gjort allt på sidan.</p>'}</section>`;
   }
   function road() {
     const cur = current(), t = TIMED.filter(x => S.dates[x.key]), paper = R.STEPS.filter(s => !s.meter && !done(s)).length;
-    const sign = (name, n, unit, href) => `<li><a href="${href}" aria-label="${name}: ${n ? `${some(n, unit)} left` : 'done'}"><span>${name}</span><span class="num">${n || 'Framme!'}</span></a></li>`;
-    return `<div class="hero"><div class="hero-t"><p class="eyebrow">Swedish driving licence, category B</p><h1 tabindex="-1">Your road to a Swedish körkort</h1>
-        <p class="lede">The whole way in one place: ${R.STEPS.length} steps from eye test to licence, all the theory in ${K.LESSONS.length} short lessons, ${K.SIGNS.length} signs and markings, ${K.QUESTIONS.length} questions and a plan for the driving. In English, with the Swedish words you need.</p></div>
-      <div><nav class="board" aria-label="What is left"><ul>${sign('Paperwork and tests', paper, 'step', '#road')}${sign('Theory', leftOf('theory'), 'lesson', '#theory')}${sign('Driving', leftOf('drive'), 'skill', '#drive')}</ul></nav><p class="board-cap">What is left: steps, lessons and skills</p></div></div>
+    const sign = (name, n, unit, href) => `<li><a href="${href}" aria-label="${name}: ${n ? `${some(n, ...unit)} kvar` : 'klart'}"><span>${name}</span><span class="num">${n || 'Framme!'}</span></a></li>`;
+    return `<div class="hero"><div class="hero-t"><p class="eyebrow">Personbil, behörighet B</p><h1 tabindex="-1">Din väg till körkort</h1>
+        <p class="lede">Allt på ett ställe: ${R.STEPS.length} steg från synundersökning till körkort, hela teorin i ${K.LESSONS.length} korta lektioner, ${K.SIGNS.length} vägmärken och signaler, ${K.QUESTIONS.length} frågor och en plan för övningskörningen.</p></div>
+      <div><nav class="board" aria-label="Kvar att göra"><ul>${sign('Ansökan och prov', paper, ['steg'], '#road')}${sign('Teori', leftOf('theory'), LESSONS, '#theory')}${sign('Körning', leftOf('drive'), ['moment'], '#drive')}</ul></nav><p class="board-cap">Kvar: steg, lektioner och moment</p></div></div>
       <div class="map">${todayPanel()}
         <ol class="road">${R.STEPS.map((s, i) => stepHtml(s, i, cur)).join('')}</ol>
         <div class="stack rest">
-          ${t.length ? `<section class="panel"><h2>What runs out when</h2><table class="facts"><tbody>${t.map(x => { const e = endOf(x), n = daysTo(e); return `<tr><td>${esc(x.what)}<small>${x.end ? 'Ends' : n < 0 ? 'Ran out' : 'Valid until'} ${nice(e)}</small></td><td>${n < 0 ? 'Over' : span(n)}</td></tr>`; }).join('')}</tbody></table></section>` : ''}
-          <section class="panel"><h2>New rules</h2><p class="small">Books, apps and friends may still go by the old ones.</p><ul class="news">${R.CHANGES.map(([d, x]) => `<li><b>${d}</b>${md(x)}</li>`).join('')}</ul></section>
-          <section class="panel"><h2>What it costs</h2><table class="facts"><tbody>${R.COSTS.rows.map(([a, b, c]) => `<tr><td>${esc(a)}${c ? `<small>${esc(c)}</small>` : ''}</td><td>${esc(b)}</td></tr>`).join('')}</tbody><tfoot><tr><td>If you pass both tests first time</td><td>${R.COSTS.sum}</td></tr></tfoot></table><p class="small">${esc(R.COSTS.note)}</p></section>
+          ${t.length ? `<section class="panel"><h2>Så länge gäller det</h2><table class="facts"><tbody>${t.map(x => { const e = endOf(x), n = daysTo(e); return `<tr><td>${esc(x.what)}<small>${n < 0 ? 'Gick ut den' : x.end ? 'Slutar den' : 'Gäller till den'} ${nice(e)}</small></td><td>${n < 0 ? 'Slut' : span(n)}</td></tr>`; }).join('')}</tbody></table></section>` : ''}
+          <section class="panel"><h2>Nya regler</h2><p class="small">Böcker, appar och kompisar kan fortfarande gå efter de gamla.</p><ul class="news">${R.CHANGES.map(([d, x]) => `<li><b>${d}</b>${md(x)}</li>`).join('')}</ul></section>
+          <section class="panel"><h2>Vad det kostar</h2><table class="facts"><tbody>${R.COSTS.rows.map(([a, b, c]) => `<tr><td>${esc(a)}${c ? `<small>${md(c)}</small>` : ''}</td><td>${esc(b)}</td></tr>`).join('')}</tbody><tfoot><tr><td>Om du klarar båda proven på första försöket</td><td>${R.COSTS.sum}</td></tr></tfoot></table><p class="small">${esc(R.COSTS.note)}</p></section>
         </div></div>`;
   }
 
   /* ---------- theory ---------- */
-  const lessonRow = (l, cur) => `<li><a href="#theory/${l.id}"${l.id === cur ? ' aria-current="page"' : ''}>${tick(S.learned[l.id])}<span><b>${esc(l.en)}${S.learned[l.id] ? '<span class="vh"> (learned)</span>' : ''}</b><i lang="sv">${esc(l.sv)}</i></span></a></li>`;
+  const lessonRow = (l, cur) => `<li><a href="#theory/${l.id}"${l.id === cur ? ' aria-current="page"' : ''}>${tick(S.learned[l.id])}<b>${esc(l.sv)}${S.learned[l.id] ? '<span class="vh"> (klar)</span>' : ''}</b></a></li>`;
   function theory(id) {
     if (LESSON.has(id)) return lessonView(LESSON.get(id));
     const n = learned(), left = K.LESSONS.length - n, next = K.LESSONS.find(l => !S.learned[l.id]);
-    return `<div class="head"><h1 tabindex="-1">Theory</h1><p class="lede">Read a lesson, answer its questions, mark it as learned. ${left ? `${some(left, 'lesson')} left: at two a day you are through in ${some(Math.ceil(left / 2), 'day')}.` : 'You have learned every lesson. Keep it fresh with mock tests.'}</p></div>
-      <div class="filters"><div class="row">${next ? `<a class="btn primary big" href="#theory/${next.id}">${n ? 'Next' : 'Start'}: ${esc(next.en)}</a>` : '<a class="btn primary big" href="#practise/mock">Take a mock test</a>'}<a class="btn big" href="#numbers">Numbers to know</a><a class="btn big" href="#words">Swedish words</a><a class="btn big" href="#theory/s-stop">Stopping distance</a></div>
-        <label class="field">Find a rule, a word or a sign<input type="search" class="search" id="find" placeholder="For example: parking, 0.2, halvljus" autocomplete="off"></label></div>
+    return `<div class="head"><h1 tabindex="-1">Teori</h1><p class="lede">Läs en lektion, svara på frågorna och markera den som klar. ${left ? `${some(left, ...LESSONS)} kvar: med två om dagen är du igenom på ${some(Math.ceil(left / 2), ...DAYS)}.` : 'Alla lektioner är klara. Håll kunskaperna färska med övningsprov.'}</p></div>
+      <div class="filters"><div class="row">${next ? `<a class="btn primary big" href="#theory/${next.id}">${n ? 'Nästa' : 'Börja'}: ${esc(next.sv)}</a>` : '<a class="btn primary big" href="#practise/mock">Gör ett övningsprov</a>'}<a class="btn big" href="#numbers">Siffror att kunna</a><a class="btn big" href="#words">Begrepp</a><a class="btn big" href="#theory/s-stop">Stoppsträcka</a></div>
+        <label class="field">Sök en regel, ett begrepp eller ett vägmärke<input type="search" class="search" id="find" placeholder="Till exempel parkering, 0,2 eller halvljus" autocomplete="off"></label></div>
       <div id="found" hidden></div>
-      <div class="areas" id="areas">${K.AREAS.map(a => { const ls = K.LESSONS.filter(l => l.area === a.id), k = ls.filter(l => S.learned[l.id]).length; return `<section class="panel"><div><h2>${esc(a.en)}</h2><i lang="sv">${esc(a.sv)}</i></div><p class="small">${esc(a.blurb)}</p><div>${bar(k, ls.length)}<p class="small num">${k} of ${ls.length} learned</p></div><ul class="lessons">${ls.map(l => lessonRow(l)).join('')}</ul></section>`; }).join('')}</div>`;
+      <div class="areas" id="areas">${K.AREAS.map(a => { const ls = K.LESSONS.filter(l => l.area === a.id), k = ls.filter(l => S.learned[l.id]).length; return `<section class="panel"><h2>${esc(a.sv)}</h2><p class="small">${esc(a.blurb)}</p><div>${bar(k, ls.length)}<p class="small num">${k} av ${ls.length} klara</p></div><ul class="lessons">${ls.map(l => lessonRow(l)).join('')}</ul></section>`; }).join('')}</div>`;
   }
+  const wordList = (list, show = md) => `<dl class="words">${list.map(([term, means]) => `<div><dt>${show(term)}</dt><dd>${show(means)}</dd></div>`).join('')}</dl>`;
   function lessonView(l) {
     const a = AREA.get(l.area), ls = K.LESSONS.filter(x => x.area === l.area), prev = K.LESSONS[l.i - 1], next = K.LESSONS[l.i + 1], n = K.QUESTIONS.filter(q => q.l === l.id).length;
-    return `<div class="head"><p class="crumb"><a href="#theory">Theory</a> / ${esc(a.en)}, ${ls.findIndex(x => x.id === l.id) + 1} of ${ls.length}</p><h1 tabindex="-1">${esc(l.en)}</h1><p class="lede"><i lang="sv">${esc(l.sv)}</i></p></div>
+    return `<div class="head"><p class="crumb"><a href="#theory">Teori</a> / ${esc(a.sv)}, ${ls.findIndex(x => x.id === l.id) + 1} av ${ls.length}</p><h1 tabindex="-1">${esc(l.sv)}</h1></div>
       <div class="lesson"><article class="text"><div class="core"><p>${md(l.core)}</p></div>${blocks(l.body)}
-        <h2>Swedish words</h2><dl class="words">${l.words.map(([sv, en]) => `<div><dt lang="sv">${esc(sv)}</dt><dd>${esc(en)}</dd></div>`).join('')}</dl>
-        <h2>Check yourself</h2><div class="panel" id="check"><p>${some(n, 'question')} about this lesson, with an explanation after each answer.</p><div><button type="button" class="btn primary" data-act="check" data-id="${l.id}">Start the questions</button></div></div>
+        <h2>Begrepp</h2>${wordList(l.words)}
+        <h2>Testa dig själv</h2><div class="panel" id="check"><p>${some(n, ...ASKED)} om lektionen, med en förklaring efter varje svar.</p><div><button type="button" class="btn primary" data-act="check" data-id="${l.id}">Starta frågorna</button></div></div>
         <div class="row" id="mark">${markHtml(l, next)}</div>
-        <nav class="pn" aria-label="Lessons">${prev ? `<a href="#theory/${prev.id}"><span>Previous</span>${esc(prev.en)}</a>` : ''}${next ? `<a class="next" href="#theory/${next.id}"><span>Next${next.area !== l.area ? `, ${esc(AREA.get(next.area).en)}` : ''}</span>${esc(next.en)}</a>` : ''}</nav></article>
-        <aside class="lesson-side panel"><h2>${esc(a.en)}</h2><ul class="lessons">${ls.map(x => lessonRow(x, l.id)).join('')}</ul></aside></div>`;
+        <nav class="pn" aria-label="Lektioner">${prev ? `<a href="#theory/${prev.id}"><span>Föregående</span>${esc(prev.sv)}</a>` : ''}${next ? `<a class="next" href="#theory/${next.id}"><span>Nästa${next.area !== l.area ? `, ${esc(AREA.get(next.area).sv)}` : ''}</span>${esc(next.sv)}</a>` : ''}</nav></article>
+        <aside class="lesson-side panel"><h2>${esc(a.sv)}</h2><ul class="lessons">${ls.map(x => lessonRow(x, l.id)).join('')}</ul></aside></div>`;
   }
   const markHtml = (l, next) => S.learned[l.id]
-    ? `${tick(true)}<strong>Learned</strong><button type="button" class="btn quiet" data-act="learn" data-id="${l.id}" data-key="learn">Undo</button>${next ? `<a class="btn primary" href="#theory/${next.id}">Next lesson</a>` : ''}`
-    : `<button type="button" class="btn primary big" data-act="learn" data-id="${l.id}" data-key="learn">Mark as learned</button>`;
+    ? `${tick(true)}<strong>Klar</strong><button type="button" class="btn quiet" data-act="learn" data-id="${l.id}" data-key="learn">Ångra</button>${next ? `<a class="btn primary" href="#theory/${next.id}">Nästa lektion</a>` : ''}`
+    : `<button type="button" class="btn primary big" data-act="learn" data-id="${l.id}" data-key="learn">Markera som klar</button>`;
   function numbers() {
-    return `<div class="head"><p class="crumb"><a href="#theory">Theory</a></p><h1 tabindex="-1">Numbers to know</h1><p class="lede">Every distance, limit and date from the lessons. They are also in today’s cards, so you don’t have to cram them.</p></div>
-      <div class="filters"><div><a class="btn primary" href="#practise/cards">Practise with cards</a></div></div>
-      <div class="nums">${K.NUMBERS.map(g => `<section class="panel"><div><h2>${esc(g.en)}</h2><i lang="sv">${esc(g.sv)}</i></div><dl>${g.items.map(([, v, w, n]) => `<div><dt>${esc(v)}</dt><dd>${md(w)}${n ? `<small>${md(n)}</small>` : ''}</dd></div>`).join('')}</dl>${g.tip ? block(['tip', g.tip]) : ''}</section>`).join('')}</div>`;
+    return `<div class="head"><p class="crumb"><a href="#theory">Teori</a></p><h1 tabindex="-1">Siffror att kunna</h1><p class="lede">Avstånd, gränser och tider från lektionerna. De finns också bland dagens kort, så du behöver inte plugga in dem på en gång.</p></div>
+      <div class="filters"><div><a class="btn primary" href="#practise/cards">Öva med kort</a></div></div>
+      <div class="nums">${K.NUMBERS.map(g => `<section class="panel"><h2>${esc(g.sv)}</h2><dl>${g.items.map(([, v, w, n]) => `<div><dt>${md(v)}</dt><dd>${md(w)}${n ? `<small>${md(n)}</small>` : ''}</dd></div>`).join('')}</dl>${g.tip ? block(['tip', g.tip]) : ''}</section>`).join('')}</div>`;
   }
-  const wordRows = q => { const f = DECKS.w.all.filter(w => !q || (w.sv + ' ' + w.en).toLowerCase().includes(q)).sort((a, b) => a.sv.localeCompare(b.sv, 'sv')); return f.length ? `<dl class="words">${f.map(w => `<div><dt lang="sv">${esc(w.sv)}</dt><dd>${esc(w.en)}</dd></div>`).join('')}</dl>` : '<p>No word matches. Try fewer letters.</p>'; };
+  const wordRows = q => { const f = DECKS.w.all.filter(w => !q || (w.term + ' ' + w.means).toLowerCase().includes(q)).sort((a, b) => a.term.localeCompare(b.term, 'sv')); return f.length ? wordList(f.map(w => [w.term, w.means])) : '<p>Inget begrepp matchar. Prova med färre bokstäver.</p>'; };
   function words() {
-    return `<div class="head"><p class="crumb"><a href="#theory">Theory</a></p><h1 tabindex="-1">Swedish words</h1><p class="lede">${DECKS.w.all.length} words from the lessons. They are on signs, in letters from the authorities and in what the examiner says to you.</p></div>
-      <div class="filters"><label class="field">Find a word in Swedish or English<input type="search" class="search" id="wfind" autocomplete="off"></label></div><div class="panel" id="wlist">${wordRows('')}</div>`;
+    return `<div class="head"><p class="crumb"><a href="#theory">Teori</a></p><h1 tabindex="-1">Begrepp</h1><p class="lede">${DECKS.w.all.length} begrepp från lektionerna. Du möter dem i trafikreglerna, på teoriprovet och i bilen med förarprövaren.</p></div>
+      <div class="filters"><label class="field">Sök ett begrepp<input type="search" class="search" id="wfind" autocomplete="off"></label></div><div class="panel" id="wlist">${wordRows('')}</div>`;
   }
   const plain = ([t, v]) => t === 'table' ? v.rows.map(r => r.map(strip).filter(Boolean).join(': ') + '.').join(' ') : t === 'h' ? strip(v) + ':' : strip([].concat(v).join(' '));
   let INDEX = null;
   function find(q) {
-    q = q.trim().toLowerCase(); $('#areas').hidden = q.length > 1; const box = $('#found'); box.hidden = q.length < 2; if (q.length < 2) return;
-    INDEX ??= K.LESSONS.map(l => ({ l, t: l.body.filter(b => !['signs', 'scene', 'fig', 'tool'].includes(b[0])).map(plain).concat(strip(l.core)).join(' ').replace(/([.!?]):/g, '$1').replace(/\.\./g, '.'), h: l.en + ' ' + l.sv, w: l.words.flat().join(' ') }));
+    q = q.trim().toLowerCase().replace(/(\d)\.(\d)/g, '$1,$2'); $('#areas').hidden = q.length > 1; const box = $('#found'); box.hidden = q.length < 2; if (q.length < 2) return;
+    INDEX ??= K.LESSONS.map(l => ({ l, t: l.body.filter(b => !['signs', 'scene', 'fig', 'tool'].includes(b[0])).map(plain).concat(strip(l.core)).join(' ').replace(/([.!?]):/g, '$1').replace(/\.\./g, '.'), h: l.sv, w: l.words.flat().join(' ') }));
     const hi = s => { const i = s.toLowerCase().indexOf(q); return i < 0 ? esc(s) : esc(s.slice(0, i)) + '<mark>' + esc(s.slice(i, i + q.length)) + '</mark>' + esc(s.slice(i + q.length)); };
     const cut = t => { const i = t.toLowerCase().indexOf(q); if (i < 0) return ''; const a = i < 60 ? 0 : t.indexOf(' ', i - 60) + 1; const b = i + 110 >= t.length ? t.length : t.lastIndexOf(' ', i + 110); return (a ? '… ' : '') + t.slice(a, Math.max(b, i + q.length)) + (b < t.length ? ' …' : ''); };
     const rank = x => [x.h, x.w, x.t].findIndex(s => s.toLowerCase().includes(q)), les = INDEX.filter(x => rank(x) >= 0).sort((a, b) => rank(a) - rank(b)).slice(0, 8);
     const num = DECKS.n.all.filter(n => (n.value + ' ' + strip(n.what) + ' ' + strip(n.note)).toLowerCase().includes(q)).slice(0, 8);
-    const wor = DECKS.w.all.filter(w => (w.sv + ' ' + w.en).toLowerCase().includes(q)).slice(0, 10), sig = K.SIGNS.filter(s => (s.sv + ' ' + s.en + ' ' + s.id).toLowerCase().includes(q)).slice(0, 12);
+    const wor = DECKS.w.all.filter(w => (w.term + ' ' + w.means).toLowerCase().includes(q)).slice(0, 10), sig = K.SIGNS.filter(s => (s.sv + ' ' + s.id).toLowerCase().includes(q)).slice(0, 12);
     const part = (h, x) => x ? `<section class="panel"><h2>${h}</h2>${x}</section>` : '';
-    box.innerHTML = `<p class="vh" role="status">${some(les.length + num.length + wor.length + sig.length, 'match', 'matches')}</p><div class="stack">` + (part('Lessons', les.length && `<ul class="hits">${les.map(x => `<li><a href="#theory/${x.l.id}"><b>${hi(x.l.en)}</b><p>${hi(cut(x.t) || x.l.sv)}</p></a></li>`).join('')}</ul>`)
-      + part('Numbers', num.length && `<dl class="words">${num.map(n => `<div><dt>${hi(n.value)}</dt><dd>${hi(strip(n.what))}</dd></div>`).join('')}</dl>`)
-      + part('Words', wor.length && `<dl class="words">${wor.map(w => `<div><dt lang="sv">${hi(w.sv)}</dt><dd>${hi(w.en)}</dd></div>`).join('')}</dl>`)
-      + part('Signs', sig.length && `<div class="signs">${sig.map(s => signBtn(s.id)).join('')}</div>`) || `<div class="panel"><p>Nothing found for “${esc(q)}”. Try a shorter word, or the Swedish one.</p></div>`) + '</div>';
+    box.innerHTML = `<p class="vh" role="status">${some(les.length + num.length + wor.length + sig.length, 'träff', 'träffar')}</p><div class="stack">` + (part('Lektioner', les.length && `<ul class="hits">${les.map(x => `<li><a href="#theory/${x.l.id}"><b>${hi(x.l.sv)}</b><p>${hi(cut(x.t) || strip(x.l.core))}</p></a></li>`).join('')}</ul>`)
+      + part('Siffror', num.length && wordList(num.map(n => [n.value, strip(n.what)]), hi))
+      + part('Begrepp', wor.length && wordList(wor.map(w => [w.term, w.means]), hi))
+      + part('Vägmärken', sig.length && `<div class="signs">${sig.map(s => signBtn(s.id)).join('')}</div>`) || `<div class="panel"><p>Inget hittades för ”${esc(q)}”. Prova ett kortare ord.</p></div>`) + '</div>';
   }
 
   /* ---------- stopping distance ---------- */
-  const GRIP = { dry: ['Dry', 1], wet: ['Wet', 1.5], snow: ['Packed snow', 4], ice: ['Ice', 10] }, SEC = { 1: 'Alert, 1 s', 2: 'Distracted, 2 s', 3: 'Very tired, 3 s' };
+  const GRIP = { dry: ['Torrt', 1], wet: ['Vått', 1.5], snow: ['Packad snö', 4], ice: ['Is', 10] }, SEC = { 1: 'Pigg, 1 s', 2: 'Distraherad, 2 s', 3: 'Mycket trött, 3 s' };
   const stop = { t: 1, g: 'dry' };
   const dist = (v, t, g) => { const r = Math.round(v / 10 * 3 * t), b = Math.round((v / 10) ** 2 * .4 * GRIP[g][1]); return [r, b, r + b]; };
   function drawStop(el) {
     const V = [30, 50, 70, 90, 110], rows = V.map(v => [v, ...dist(v, stop.t, stop.g)]), max = rows.at(-1)[3], [, , now] = dist(90, stop.t, stop.g), [, , best] = dist(90, 1, 'dry');
     const pickers = (name, o, k) => `<div class="seg" role="group" aria-label="${name}"><span>${name}</span><div class="row">${Object.entries(o).map(([id, x]) => `<button type="button" class="pick" data-act="stop" data-k="${k}" data-v="${id}" data-key="stop-${k}${id}" aria-pressed="${String(stop[k]) === id}">${Array.isArray(x) ? x[0] : x}</button>`).join('')}</div></div>`;
-    el.innerHTML = `${pickers('How quickly you react', SEC, 't')}${pickers('The road', GRIP, 'g')}
-      <p class="big" aria-live="polite">At 90 km/h the car stops after about ${now} metres.${now === best ? '' : ` Alert and on a dry road: ${best}.`}</p>
-      <div class="legend"><span style="--c:var(--s1)">Before you brake (reaction)</span><span style="--c:var(--s2)">While you brake</span></div>
-      <div class="sbars" aria-hidden="true">${rows.map(([v, r, b, s]) => `<div class="sbar"><span>${v} km/h</span><div class="plot"><i style="--c:var(--s1);width:${r / max * 82}%" data-tip="Reaction ${r} m"></i><i style="--c:var(--s2);width:${b / max * 82}%" data-tip="Braking ${b} m"></i><b>${s} m</b></div></div>`).join('')}</div>
-      <details id="stop-table"><summary>Show as a table</summary><div class="tw"><table><thead><tr><th scope="col">Speed</th><th scope="col">Reaction</th><th scope="col">Braking</th><th scope="col">Stop after</th></tr></thead><tbody>${rows.map(([v, r, b, s]) => `<tr><td>${v} km/h</td><td>${r} m</td><td>${b} m</td><td>${s} m</td></tr>`).join('')}</tbody></table></div></details>
-      <p class="small">Rule of thumb from this lesson. The figures for wet, snow and ice are rough: braking distance times 1.5, 4 and 10. Your tyres and the road decide the rest.</p>`;
+    el.innerHTML = `${pickers('Din reaktionstid', SEC, 't')}${pickers('Väglaget', GRIP, 'g')}
+      <p class="big" aria-live="polite">I 90 km/h stannar bilen efter ungefär ${now} meter.${now === best ? '' : ` Pigg och på torr väg: ${best}.`}</p>
+      <div class="legend"><span style="--c:var(--s1)">Reaktionssträcka</span><span style="--c:var(--s2)">Bromssträcka</span></div>
+      <div class="sbars" aria-hidden="true">${rows.map(([v, r, b, s]) => `<div class="sbar"><span>${v} km/h</span><div class="plot"><i style="--c:var(--s1);width:${r / max * 82}%" data-tip="Reaktionssträcka ${r} m"></i><i style="--c:var(--s2);width:${b / max * 82}%" data-tip="Bromssträcka ${b} m"></i><b>${s} m</b></div></div>`).join('')}</div>
+      <details id="stop-table"><summary>Visa som tabell</summary><div class="tw"><table><thead><tr><th scope="col">Hastighet</th><th scope="col">Reaktionssträcka</th><th scope="col">Bromssträcka</th><th scope="col">Stoppsträcka</th></tr></thead><tbody>${rows.map(([v, r, b, s]) => `<tr><td>${v} km/h</td><td>${r} m</td><td>${b} m</td><td>${s} m</td></tr>`).join('')}</tbody></table></div></details>
+      <p class="small">Räknat med tumreglerna i lektionen. För vått, snö och is är siffrorna grova: bromssträckan gånger 1,5, 4 och 10. Hur långt det blir på riktigt beror på däcken och vägen.</p>`;
   }
 
   /* ---------- signs ---------- */
   const lib = { g: '', q: '' };
-  const libSigns = () => K.SIGNS.filter(s => (!lib.g || s.g === lib.g) && (!lib.q || (s.en + ' ' + s.sv + ' ' + s.id + ' ' + s.note).toLowerCase().includes(lib.q)));
-  const libHtml = () => { const f = libSigns(); return f.length ? Object.entries(GROUPS).map(([g, [en, sv, why]]) => { const x = f.filter(s => s.g === g); return x.length ? `<section><div><h2>${en}</h2><p class="small"><i lang="sv">${sv}</i>. ${why}</p></div><div class="signs">${x.map(s => signBtn(s.id)).join('')}</div></section>` : ''; }).join('') : `<p>No sign matches “${esc(lib.q)}”. Try another word, in English or Swedish.</p>`; };
+  const libSigns = () => K.SIGNS.filter(s => (!lib.g || s.g === lib.g) && (!lib.q || (s.sv + ' ' + s.id + ' ' + s.note).toLowerCase().includes(lib.q)));
+  const libHtml = () => { const f = libSigns(); return f.length ? Object.entries(GROUPS).map(([g, [sv, why]]) => { const x = f.filter(s => s.g === g); return x.length ? `<section><div><h2>${sv}</h2><p class="small">${why}</p></div><div class="signs">${x.map(s => signBtn(s.id)).join('')}</div></section>` : ''; }).join('') : `<p>Inget märke matchar ”${esc(lib.q)}”. Prova ett annat ord.</p>`; };
   function signs() {
-    return `<div class="head"><h1 tabindex="-1">Road signs</h1><p class="lede">${K.SIGNS.length} signs, markings and signals. Shape and colour tell you most of it: triangle warns, red circle forbids, blue circle orders, blue square informs.</p></div>
-      <div class="filters"><div><a class="btn primary" href="#practise/signs">Test yourself on 10 signs</a></div>
-        <label class="field">Search in English or Swedish<input type="search" class="search" id="sfind" value="${esc(lib.q)}" autocomplete="off"></label>
-        <div class="row" role="group" aria-label="Kind of sign">${[['', 'All'], ...Object.entries(GROUPS).map(([g, x]) => [g, x[0]])].map(([g, t]) => `<button type="button" class="pick" data-act="group" data-g="${g}" data-key="g-${g}" aria-pressed="${lib.g === g}">${t}</button>`).join('')}</div></div>
+    return `<div class="head"><h1 tabindex="-1">Vägmärken</h1><p class="lede">${K.SIGNS.length} vägmärken, vägmarkeringar och signaler. Formen och färgen säger det mesta: triangeln varnar, den röda ringen förbjuder, den blå cirkeln påbjuder och den blå fyrkanten anvisar.</p></div>
+      <div class="filters"><div><a class="btn primary" href="#practise/signs">Testa dig på 10 vägmärken</a></div>
+        <label class="field">Sök vägmärke<input type="search" class="search" id="sfind" value="${esc(lib.q)}" autocomplete="off"></label>
+        <div class="row" role="group" aria-label="Typ av märke">${[['', 'Alla'], ...Object.entries(GROUPS).map(([g, x]) => [g, x[2]])].map(([g, t]) => `<button type="button" class="pick" data-act="group" data-g="${g}" data-key="g-${g}" aria-pressed="${lib.g === g}">${t}</button>`).join('')}</div></div>
       <div class="lib" id="lib">${libHtml()}</div>`;
   }
   let dlgList = [];
   function openSign(id, from) {
     const s = SIGN.get(id), g = GROUPS[s.g]; if (from) dlgList = from;
-    const i = dlgList.indexOf(id), code = /^[A-EMT]/.test(id) ? `, sign ${id.replace(/b$/, '')}` : '';
-    dialog(`<div class="dlg-pic">${s.svg}</div><div><h2 id="dlg-h" tabindex="-1">${esc(s.en)}</h2><i lang="sv">${esc(s.sv)}</i></div><p>${md(s.note)}</p><p class="small">${g[0]}${code}</p>
-      <div class="row between"><div class="row">${dlgList.length > 1 ? `<button type="button" class="btn" data-act="signnav" data-id="${dlgList[(i - 1 + dlgList.length) % dlgList.length]}">Previous</button><button type="button" class="btn" data-act="signnav" data-id="${dlgList[(i + 1) % dlgList.length]}">Next</button>` : ''}</div><button type="button" class="btn primary" data-act="close">Close</button></div>`);
+    const i = dlgList.indexOf(id), code = /^[A-EMT]/.test(id) ? `, ${{ M: 'markering', T: 'tavla' }[s.g] || 'märke'} ${id.replace(/b$/, '')}` : '';
+    dialog(`<div class="dlg-pic">${s.svg}</div><h2 id="dlg-h" tabindex="-1">${soft(esc(s.sv))}</h2><p>${md(s.note)}</p><p class="small">${g[0]}${code}</p>
+      <div class="row between"><div class="row">${dlgList.length > 1 ? `<button type="button" class="btn" data-act="signnav" data-id="${dlgList[(i - 1 + dlgList.length) % dlgList.length]}">Föregående</button><button type="button" class="btn" data-act="signnav" data-id="${dlgList[(i + 1) % dlgList.length]}">Nästa</button>` : ''}</div><button type="button" class="btn primary" data-act="close">Stäng</button></div>`);
   }
   const dlg = $('#dlg');
   function dialog(html) { dlg.innerHTML = `<div class="dlg">${html}</div>`; dlg.setAttribute('aria-labelledby', 'dlg-h'); if (!dlg.open) dlg.showModal(); $('#dlg-h', dlg)?.focus(); }
 
   /* ---------- questions ---------- */
-  const TWINS = [['A35', 'A35b'], ['E11', 'E13'], ['C36', 'C37']];
+  /* too alike to stand side by side as answers */
+  const TWINS = [['A35', 'A35b'], ['E11', 'E13'], ['C36', 'C37'], ['M1', 'M3', 'M10'], ['M8', 'M10'], ['M9', 'M21'], ['M21', 'M23'], ['M22', 'M23'], ['S1', 'S2', 'S4', 'S9']];
   const picOf = q => q.s ? { pic: SIGN.get(q.s).svg } : q.sc ? { pic: K.SCENES[q.sc].svg(), scene: true } : {};
   const bankItem = (q, order = shuffle([0, 1, 2, 3])) => ({ id: q.id, area: LESSON.get(q.l).area, les: q.l, q: md(q.q), ...picOf(q), opts: order.map(i => ({ t: md(q.o[i]), ok: i === 0 })), e: md(q.e) });
-  const signOpts = s => shuffle([s, ...shuffle(K.SIGNS.filter(x => x.g === s.g && x.id !== s.id && x.en !== s.en && !TWINS.some(t => t.includes(x.id) && t.includes(s.id)))).filter((x, i, all) => !TWINS.some(t => t.includes(x.id) && all.slice(0, i).some(y => t.includes(y.id)))).slice(0, 3)]).map(x => x.id);
-  const signItem = (s, byPic = Math.random() < .5, ids = signOpts(s)) => ({ id: 'sign:' + s.id, area: 'rules', les: 'r-signs', sign: s.id, pics: byPic, q: byPic ? `Which one is “${esc(s.en)}”?` : { M: 'What does this marking mean?', S: 'What does this signal mean?', T: 'What does this extra plate mean?' }[s.g] || 'What does this sign mean?', ...(byPic ? {} : { pic: s.svg }), opts: ids.map(id => ({ t: byPic ? `<span class="pic">${SIGN.get(id).svg}</span>` : esc(SIGN.get(id).en), ok: id === s.id, name: SIGN.get(id).en })), e: `<strong>${esc(s.en)}</strong>, <i lang="sv">${esc(s.sv)}</i>. ${md(s.note)}` });
+  const signOpts = s => shuffle([s, ...shuffle(K.SIGNS.filter(x => x.g === s.g && x.id !== s.id && !TWINS.some(t => t.includes(x.id) && t.includes(s.id)))).filter((x, i, all) => !TWINS.some(t => t.includes(x.id) && all.slice(0, i).some(y => t.includes(y.id)))).slice(0, 3)]).map(x => x.id);
+  const signItem = (s, byPic = Math.random() < .5, ids = signOpts(s)) => ({ id: 'sign:' + s.id, area: 'rules', les: 'r-signs', sign: s.id, pics: byPic, q: byPic ? `Vilken bild visar ”${esc(s.sv)}”?` : { M: 'Vad betyder den här vägmarkeringen?', S: 'Vad betyder det här?', T: 'Vad betyder den här tilläggstavlan?' }[s.g] || 'Vad betyder det här vägmärket?', ...(byPic ? {} : { pic: s.svg }), opts: ids.map(id => ({ t: byPic ? `<span class="pic">${SIGN.get(id).svg}</span>` : esc(SIGN.get(id).means || SIGN.get(id).sv), ok: id === s.id, name: SIGN.get(id).sv })), e: `<strong>${esc(s.sv)}</strong>. ${md(s.note)}` });
   const QSIGNS = K.SIGNS.filter(s => s.g !== 'F');
   const weight = id => { const r = S.q[id]; return !r ? 3 : r[2] ? 1 / (1 + r[0]) : 6; }; // unseen and missed ones come first
   const drawQ = (pool, n, id = x => x.id) => pool.map(x => [Math.random() ** (1 / weight(id(x))), x]).sort((a, b) => b[0] - a[0]).slice(0, n).map(x => x[1]);
@@ -703,15 +708,15 @@ legend { font-size: 14px; font-weight: 600; color: var(--ink-2); padding: 0; mar
   const note = (id, ok) => { const r = S.q[id] || [0, 0, 0]; S.q[id] = [r[0] + (ok ? 1 : 0), r[1] + (ok ? 0 : 1), ok ? 1 : 0]; };
   let quiz = null;
   const optHtml = (it, i, act, cls = '', pressed) => { const o = it.opts[i]; return `<button type="button" class="opt ${cls}" data-act="${act}" data-i="${i}" data-key="o${i}"${pressed == null ? '' : ` aria-pressed="${pressed}"`}><span class="n">${i + 1}</span><span>${o.t}</span>${cls === 'right' ? I.tick : cls === 'wrong' ? I.cross : '<span></span>'}</button>`; };
-  const picHtml = it => it.pic ? `<div class="quiz-pic${it.scene ? ' scene' : ''}"${it.scene ? '' : ' role="img" aria-label="The sign in the question"'}>${it.pic}</div>` : '';
+  const picHtml = it => it.pic ? `<div class="quiz-pic${it.scene ? ' scene' : ''}"${it.scene ? '' : ' role="img" aria-label="Märket i frågan"'}>${it.pic}</div>` : '';
   function startQuiz(host, items, o = {}) { quiz = { host, items, i: 0, got: null, picks: [], log: [], ...o }; drawQuiz(); }
   function drawQuiz() {
     const z = quiz, box = $(z.host), it = z.items[z.i]; if (!box) return;
     if (!it) return drawResult(box);
     const ans = z.got != null;
-    box.innerHTML = `<div class="quiz"><div class="quiz-top"><span>Question ${z.i + 1} of ${z.items.length}</span>${bar(z.i + (ans ? 1 : 0), z.items.length)}</div>${picHtml(it)}<p class="quiz-q" id="qh" tabindex="-1">${it.q}</p>
+    box.innerHTML = `<div class="quiz"><div class="quiz-top"><span>Fråga ${z.i + 1} av ${z.items.length}</span>${bar(z.i + (ans ? 1 : 0), z.items.length)}</div>${picHtml(it)}<p class="quiz-q" id="qh" tabindex="-1">${it.q}</p>
       <div class="opts${it.pics ? ' pics' : ''}${ans ? ' locked' : ''}" role="group" aria-labelledby="qh">${it.opts.map((o, i) => optHtml(it, i, ans ? '' : 'answer', !ans ? '' : o.ok ? 'right' : i === z.got ? 'wrong' : '')).join('')}</div>
-      <div class="fb" aria-live="polite">${ans ? `<p class="verdict ${it.opts[z.got].ok ? 'ok' : 'no'}">${it.opts[z.got].ok ? 'Right' : 'Not quite'}</p><p>${it.e}</p><div class="row"><button type="button" class="btn primary big" data-act="next" data-key="next">${z.i + 1 < z.items.length ? 'Next question' : 'See the result'} <kbd>Enter</kbd></button>${z.inLesson ? '' : it.sign ? `<button type="button" class="btn quiet" data-sign="${it.sign}">About this sign</button>` : `<a class="btn quiet" href="#theory/${it.les}">Read: ${esc(LESSON.get(it.les).en)}</a>`}</div>` : ''}</div></div>`;
+      <div class="fb" aria-live="polite">${ans ? `<p class="verdict ${it.opts[z.got].ok ? 'ok' : 'no'}">${it.opts[z.got].ok ? 'Rätt' : 'Fel'}</p><p>${it.e}</p><div class="row"><button type="button" class="btn primary big" data-act="next" data-key="next">${z.i + 1 < z.items.length ? 'Nästa fråga' : 'Se resultatet'} <kbd>Enter</kbd></button>${z.inLesson ? '' : it.sign ? `<button type="button" class="btn quiet" data-sign="${it.sign}">Om märket</button>` : `<a class="btn quiet" href="#theory/${it.les}">Läs: ${esc(LESSON.get(it.les).sv)}</a>`}</div>` : ''}</div></div>`;
   }
   function answer(i) {
     const z = quiz; if (!z || z.got != null || !z.items[z.i]?.opts[i]) return;
@@ -721,12 +726,12 @@ legend { font-size: 14px; font-weight: 600; color: var(--ink-2); padding: 0; mar
   /* scroll as little as possible, but never so that the top of a tall box ends up above the screen */
   function inView(el) { el.scrollIntoView({ block: 'nearest' }); if (el.getBoundingClientRect().top < parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop)) el.scrollIntoView({ block: 'start' }); }
   function nextQ() { quiz.i++; quiz.got = null; drawQuiz(); const q = $('#qh') || $('#res'); q?.focus({ preventScroll: true }); if (quiz.inLesson) inView($(quiz.host)); else scrollTo(0, 0); }
-  const reviewRow = (it, got) => { const right = it.opts.find(o => o.ok), mine = got == null ? null : it.opts[got]; return `<li><div class="qrow">${it.pic && !it.scene ? it.pic : ''}<strong>${it.q}</strong></div>${mine && !mine.ok ? `<p class="a no">${I.cross}<span>${it.pics ? esc(mine.name) : mine.t}</span></p>` : got == null ? `<p class="a no">${I.cross}<span>No answer</span></p>` : ''}<p class="a ok">${I.tick}<span>${right.t}</span></p><p class="small">${it.e}</p></li>`; };
+  const reviewRow = (it, got) => { const right = it.opts.find(o => o.ok), mine = got == null ? null : it.opts[got]; return `<li><div class="qrow">${it.pic && !it.scene ? it.pic : ''}<strong>${it.q}</strong></div>${mine && !mine.ok ? `<p class="a no">${I.cross}<span>${it.pics ? esc(mine.name) : mine.t}</span></p>` : got == null ? `<p class="a no">${I.cross}<span>Inget svar</span></p>` : ''}<p class="a ok">${I.tick}<span>${right.t}</span></p><p class="small">${it.e}</p></li>`; };
   function drawResult(box) {
     const z = quiz, n = z.items.length, ok = z.log.filter(Boolean).length, bad = z.items.filter((_, i) => !z.log[i]), l = z.inLesson && LESSON.get(z.inLesson);
-    box.innerHTML = `<div class="quiz"><p class="quiz-q" id="res" tabindex="-1">${ok} of ${n} right${ok === n ? '. Well done!' : ''}</p>
-      ${bad.length ? `<p>${l ? 'Read these again, then try once more.' : 'These go to your mistakes until you get them right.'}</p><ul class="review">${bad.map(it => reviewRow(it, z.picks[z.items.indexOf(it)])).join('')}</ul>` : ''}
-      <div class="row">${l ? (S.learned[l.id] ? '' : `<button type="button" class="btn${bad.length ? '' : ' primary'}" data-act="learn" data-id="${l.id}">Mark as learned</button>`) + `<button type="button" class="btn${bad.length ? ' primary' : ''}" data-act="check" data-id="${l.id}">Try again</button>` : `<button type="button" class="btn primary" data-act="again">New round</button><a class="btn" href="#practise">Back to practise</a>`}</div></div>`;
+    box.innerHTML = `<div class="quiz"><p class="quiz-q" id="res" tabindex="-1">${ok} av ${n} rätt${ok === n ? '. Bra jobbat!' : ''}</p>
+      ${bad.length ? `<p>${l ? 'Läs om de här och försök sedan igen.' : 'De här ligger kvar bland dina misstag tills du svarar rätt.'}</p><ul class="review">${bad.map(it => reviewRow(it, z.picks[z.items.indexOf(it)])).join('')}</ul>` : ''}
+      <div class="row">${l ? (S.learned[l.id] ? '' : `<button type="button" class="btn${bad.length ? '' : ' primary'}" data-act="learn" data-id="${l.id}">Markera som klar</button>`) + `<button type="button" class="btn${bad.length ? ' primary' : ''}" data-act="check" data-id="${l.id}">Försök igen</button>` : `<button type="button" class="btn primary" data-act="again">Ny omgång</button><a class="btn" href="#practise">Tillbaka till Öva</a>`}</div></div>`;
   }
 
   /* ---------- cards: known ones come back after 1, 3, 7, 16 and 35 days ---------- */
@@ -746,15 +751,15 @@ legend { font-size: 14px; font-weight: 600; color: var(--ink-2); padding: 0; mar
     const box = $('#sess'), id = deck.q[0], c = CARD.get(id);
     if (!c) {
       const t = dayNo(), soon = Object.values(S.cards).filter(x => x[1] === t + 1).length, sure = Object.values(S.cards).filter(x => x[0] >= 4).length;
-      box.innerHTML = `<div class="flash"><p class="front" id="res" tabindex="-1">${deck.all ? 'Done for today' : 'No cards today'}</p><p>${deck.all ? `${some(deck.all, 'card')} done.` : 'Everything is repeated, and today’s new cards are done.'} ${soon ? `${some(soon, 'card')} ${soon === 1 ? 'comes' : 'come'} back tomorrow.` : 'Come back tomorrow for new ones.'}${sure ? ` You know ${sure} well.` : ''}</p><a class="btn primary" href="#practise">Back to practise</a></div>`;
+      box.innerHTML = `<div class="flash"><p class="front" id="res" tabindex="-1">${deck.all ? 'Klart för i dag' : 'Inga kort i dag'}</p><p>${deck.all ? `Du har gått igenom ${some(deck.all, 'kort')}.` : 'Allt är repeterat, och dagens nya kort är klara.'} ${soon ? `${some(soon, 'kort')} kommer tillbaka i morgon.` : 'Kom tillbaka i morgon för nya kort.'}${sure ? ` ${some(sure, 'kort')} kan du riktigt bra.` : ''}</p><a class="btn primary" href="#practise">Tillbaka till Öva</a></div>`;
       if (deck.all) $('#res').focus({ preventScroll: true }); return;
     }
-    const kind = c.sign ? GROUPS[c.sign.g][0] : c.value ? c.kind : 'What does it mean?';
-    const front = c.sign ? c.sign.svg : c.value ? md(c.what) : `<span lang="sv">${esc(c.sv)}</span>`;
-    const back = c.sign ? `<p class="ans">${esc(c.sign.en)}</p><p><i lang="sv">${esc(c.sign.sv)}</i></p><p>${md(c.sign.note)}</p>` : c.value ? `<p class="ans">${esc(c.value)}</p>${c.note ? `<p>${md(c.note)}</p>` : ''}` : `<p class="ans">${esc(c.en)}</p><p class="small">From the lesson <a href="#theory/${c.les}">${esc(LESSON.get(c.les).en)}</a></p>`;
-    box.innerHTML = `<div class="quiz-top"><span>${some(deck.q.length, 'card')} left</span>${bar(deck.all - new Set(deck.q).size, deck.all)}</div>
-      <div class="flash"><p class="kind">${esc(kind)}${S.cards[id] ? '' : ', new card'}</p><div class="front" id="cf" tabindex="-1">${front}</div>${deck.open ? `<div class="back" aria-live="polite">${back}</div>` : ''}</div>
-      ${deck.open ? `<div class="two"><button type="button" class="btn big" data-act="grade" data-ok="0" data-key="g0">Not yet <kbd>1</kbd></button><button type="button" class="btn big primary" data-act="grade" data-ok="1" data-key="g1">I knew it <kbd>2</kbd></button></div>` : '<button type="button" class="btn big primary" data-act="flip" data-key="flip">Show the answer <kbd>Space</kbd></button>'}`;
+    const kind = c.sign ? GROUPS[c.sign.g][0] : c.value ? c.kind : 'Vad betyder det?';
+    const front = c.sign ? c.sign.svg : c.value ? md(c.what) : esc(c.term);
+    const back = c.sign ? `<p class="ans">${soft(esc(c.sign.sv))}</p><p>${md(c.sign.note)}</p>` : c.value ? `<p class="ans">${md(c.value)}</p>${c.note ? `<p>${md(c.note)}</p>` : ''}` : `<p class="ans long">${md(c.means)}</p><p class="small">Från lektionen <a href="#theory/${c.les}">${esc(LESSON.get(c.les).sv)}</a></p>`;
+    box.innerHTML = `<div class="quiz-top"><span>${some(deck.q.length, 'kort')} kvar</span>${bar(deck.all - new Set(deck.q).size, deck.all)}</div>
+      <div class="flash"><p class="kind">${esc(kind)}${S.cards[id] ? '' : ' (nytt kort)'}</p><div class="front" id="cf" tabindex="-1">${front}</div>${deck.open ? `<div class="back" aria-live="polite">${back}</div>` : ''}</div>
+      ${deck.open ? `<div class="two"><button type="button" class="btn big" data-act="grade" data-ok="0" data-key="g0">Inte än <kbd>1</kbd></button><button type="button" class="btn big primary" data-act="grade" data-ok="1" data-key="g1">Jag kunde det <kbd>2</kbd></button></div>` : '<button type="button" class="btn big primary" data-act="flip" data-key="flip">Visa svaret <kbd>Mellanslag</kbd></button>'}`;
     const b = $(deck.open ? '[data-key="g1"]' : '[data-key="flip"]'); b.focus({ preventScroll: true }); if (deck.open) b.scrollIntoView({ block: 'nearest' }); else scrollTo(0, 0);
   }
   function grade(ok) {
@@ -767,40 +772,39 @@ legend { font-size: 14px; font-weight: 600; color: var(--ink-2); padding: 0; mar
   }
 
   /* ---------- practise ---------- */
-  const hist = () => S.tests.length ? `<ul class="hist">${S.tests.slice(-5).reverse().map(t => `<li><span>${nice(t.d)}: <strong>${t.s} of ${EXAM.of}</strong>, ${t.s >= EXAM.pass ? 'passed' : 'not passed'}</span><div class="pass${t.s >= EXAM.pass ? '' : ' no'}" aria-hidden="true"><span style="width:${t.s / EXAM.of * 100}%"></span></div></li>`).join('')}</ul><p class="small">The line marks ${EXAM.pass}, what you need to pass.</p>` : '';
+  const hist = () => S.tests.length ? `<ul class="hist">${S.tests.slice(-5).reverse().map(t => `<li><span>${nice(t.d)}: <strong>${t.s} av ${EXAM.of}</strong>, ${t.s >= EXAM.pass ? 'godkänt' : 'underkänt'}</span><div class="pass${t.s >= EXAM.pass ? '' : ' no'}" aria-hidden="true"><span style="width:${t.s / EXAM.of * 100}%"></span></div></li>`).join('')}</ul><p class="small">Strecket visar gränsen för godkänt, ${EXAM.pass}.</p>` : '';
   const RUN = {
     __proto__: null,
-    quick: ['Quick 10', () => { const on = S.prefs.only && learned(); return drawQ(K.QUESTIONS.filter(q => !on || S.learned[q.l]), 10).map(q => bankItem(q)); }],
-    who: ['Who goes first?', () => shuffle(K.QUESTIONS.filter(q => q.sc)).map(q => bankItem(q))],
-    signs: ['Road signs', () => drawQ(QSIGNS, 10, s => 'sign:' + s.id).map(s => signItem(s))],
-    mistakes: ['My mistakes', () => shuffle(missed()).slice(0, 20).map(itemOf)],
-    ...Object.fromEntries(K.AREAS.map(a => ['area-' + a.id, [a.en, () => drawQ(K.QUESTIONS.filter(q => LESSON.get(q.l).area === a.id), 10).map(q => bankItem(q))]]))
+    quick: ['10 snabba frågor', () => { const on = S.prefs.only && learned(); return drawQ(K.QUESTIONS.filter(q => !on || S.learned[q.l]), 10).map(q => bankItem(q)); }],
+    who: ['Vem ska väja?', () => shuffle(K.QUESTIONS.filter(q => q.sc)).map(q => bankItem(q))],
+    signs: ['Vägmärken', () => drawQ(QSIGNS, 10, s => 'sign:' + s.id).map(s => signItem(s))],
+    mistakes: ['Mina misstag', () => shuffle(missed()).slice(0, 20).map(itemOf)],
+    ...Object.fromEntries(K.AREAS.map(a => ['area-' + a.id, [a.sv, () => drawQ(K.QUESTIONS.filter(q => LESSON.get(q.l).area === a.id), 10).map(q => bankItem(q))]]))
   };
   function practise(sub) {
     if (sub === 'mock') return S.mock ? '<div id="exam"></div>' : mockIntro();
-    if (sub === 'cards' || RUN[sub]) return `<div class="sess"><p class="crumb"><a href="#practise">Practise</a> / ${sub === 'cards' ? 'Today’s cards' : esc(RUN[sub][0])}</p><h1 class="vh" tabindex="-1">${sub === 'cards' ? 'Today’s cards' : esc(RUN[sub][0])}</h1><div id="sess" class="stack"></div></div>`;
+    if (sub === 'cards' || RUN[sub]) return `<div class="sess"><p class="crumb"><a href="#practise">Öva</a> / ${sub === 'cards' ? 'Dagens kort' : esc(RUN[sub][0])}</p><h1 class="vh" tabindex="-1">${sub === 'cards' ? 'Dagens kort' : esc(RUN[sub][0])}</h1><div id="sess" class="stack"></div></div>`;
     const { due, fresh } = cardPlan(), miss = missed().length, scenes = K.QUESTIONS.filter(q => q.sc).length, running = S.mock && !S.mock.res;
-    return `<div class="head"><h1 tabindex="-1">Practise</h1><p class="lede">Ten minutes a day beats an evening once a week. Start with the cards, then take some questions.</p></div>
+    return `<div class="head"><h1 tabindex="-1">Öva</h1><p class="lede">Tio minuter om dagen ger mer än en kväll i veckan. Börja med korten och ta sedan några frågor.</p></div>
       <div class="hub">
-        <div class="stack"><section class="panel"><h2>Today’s cards</h2><p><span class="count">${due.length + fresh.length}</span> ${due.length ? `cards: ${due.length} to repeat, ${fresh.length} new` : fresh.length ? 'new cards' : 'cards. All done for today'}</p>
-          <p class="small">What you know comes back less and less often, what you miss comes back at once.</p>
-          <div class="row" role="group" aria-label="Kinds of cards">${Object.entries(DECKS).map(([k, d]) => `<button type="button" class="pick" data-act="deck" data-d="${k}" data-key="dk-${k}" aria-pressed="${deckOn(k)}">${d.en}</button>`).join('')}</div>
-          <label class="field" style="max-width:200px">New cards per day<select data-pref="perDay" data-key="perday">${[5, 10, 15, 25, 40].map(n => `<option${n === perDay() ? ' selected' : ''}>${n}</option>`).join('')}</select></label>
-          <div>${due.length + fresh.length ? '<a class="btn primary" href="#practise/cards">Start the cards</a>' : ''}</div></section>
-        <section class="panel"><h2>Quick 10</h2><p>Ten questions from everywhere. New ones and ones you have missed come first.</p>${learned() ? `<label class="row"><input type="checkbox" data-pref="only" data-key="only"${S.prefs.only ? ' checked' : ''}> Only from lessons I have learned</label>` : ''}<div><a class="btn primary" href="#practise/quick">Start</a></div></section>
-        <section class="panel"><h2>Who goes first?</h2><p>${scenes} junctions and meetings seen from above. Priority rules are easiest to learn with pictures.</p><div><a class="btn primary" href="#practise/who">Start</a></div></section>
-</div>
+        <div class="stack"><section class="panel"><h2>Dagens kort</h2><p><span class="count">${due.length + fresh.length}</span> ${due.length && fresh.length ? `kort: ${cardsText(due.length, fresh.length)}` : due.length ? 'kort att repetera' : fresh.length ? (fresh.length === 1 ? 'nytt kort' : 'nya kort') : 'kort. Allt är klart för i dag'}</p>
+          <p class="small">Det du kan kommer tillbaka allt mer sällan, och det du missar kommer tillbaka direkt.</p>
+          <div class="row" role="group" aria-label="Typer av kort">${Object.entries(DECKS).map(([k, d]) => `<button type="button" class="pick" data-act="deck" data-d="${k}" data-key="dk-${k}" aria-pressed="${deckOn(k)}">${d.sv}</button>`).join('')}</div>
+          <label class="field" style="max-width:200px">Nya kort per dag<select data-pref="perDay" data-key="perday">${[5, 10, 15, 25, 40].map(n => `<option${n === perDay() ? ' selected' : ''}>${n}</option>`).join('')}</select></label>
+          <div>${due.length + fresh.length ? '<a class="btn primary" href="#practise/cards">Starta korten</a>' : ''}</div></section>
+        <section class="panel"><h2>10 snabba frågor</h2><p>Frågor från alla områden. Nya frågor och sådana som du har missat kommer först.</p>${learned() ? `<label class="row"><input type="checkbox" data-pref="only" data-key="only"${S.prefs.only ? ' checked' : ''}> Bara från lektioner som är klara</label>` : ''}<div><a class="btn primary" href="#practise/quick">Starta</a></div></section>
+        <section class="panel"><h2>Vem ska väja?</h2><p>${scenes} korsningar och möten sedda ovanifrån. Väjningsreglerna är lättast att lära sig med bilder.</p><div><a class="btn primary" href="#practise/who">Starta</a></div></section></div>
         <div class="stack">
-        <section class="panel"><h2>Mock test</h2><p>${EXAM.n} questions in ${EXAM.min} minutes, like the real one. You pass with ${EXAM.pass} of ${EXAM.of}.</p>${running ? `<p><strong>You have a test running:</strong> ${S.mock.ans.filter(a => a != null).length} of ${EXAM.n} answered.</p>` : ''}<div><a class="btn primary" href="#practise/mock">${running ? 'Go back to the test' : S.mock ? 'See the last result' : 'Go to the mock test'}</a></div>${hist()}</section>
-        <section class="panel"><h2>My mistakes</h2><p>${miss ? `<span class="count">${miss}</span> ${miss === 1 ? 'question you got wrong last time. It leaves the pile when you get it right.' : 'questions you got wrong last time. They leave the pile when you get them right.'}` : 'Empty. Questions you get wrong end up here until you get them right.'}</p>${miss ? '<div><a class="btn primary" href="#practise/mistakes">Go through them</a></div>' : ''}</section>
-        <section class="panel"><h2>Road signs</h2><p>See a sign and say what it means, or the other way round. ${QSIGNS.filter(s => S.q['sign:' + s.id]?.[2]).length} of ${QSIGNS.length} right so far.</p><div><a class="btn primary" href="#practise/signs">Start</a></div></section></div>
-        <section class="panel wide"><h2>One area at a time</h2><ul class="by">${K.AREAS.map(a => { const qs = K.QUESTIONS.filter(q => LESSON.get(q.l).area === a.id), k = qs.filter(q => S.q[q.id]?.[2]).length; return `<li><span><strong>${esc(a.en)}</strong> <span class="small num">${k} of ${qs.length} right last time</span></span>${bar(k, qs.length)}<a class="btn" href="#practise/area-${a.id}" aria-label="10 questions about ${esc(a.en)}">10 questions</a></li>`; }).join('')}</ul></section>
+        <section class="panel"><h2>Övningsprov</h2><p>${EXAM.n} frågor på ${EXAM.min} minuter, som på det riktiga provet. Du är godkänd med ${EXAM.pass} rätt av ${EXAM.of}.</p>${running ? `<p><strong>Du har ett prov i gång:</strong> ${S.mock.ans.filter(a => a != null).length} av ${EXAM.n} besvarade.</p>` : ''}<div><a class="btn primary" href="#practise/mock">${running ? 'Tillbaka till provet' : S.mock ? 'Se det senaste resultatet' : 'Till övningsprovet'}</a></div>${hist()}</section>
+        <section class="panel"><h2>Mina misstag</h2><p>${miss ? `<span class="count">${miss}</span> ${miss === 1 ? 'fråga som du svarade fel på senast. Den försvinner när du svarar rätt.' : 'frågor som du svarade fel på senast. De försvinner när du svarar rätt.'}` : 'Tomt. Frågor som du svarar fel på hamnar här tills du svarar rätt.'}</p>${miss ? '<div><a class="btn primary" href="#practise/mistakes">Gå igenom dem</a></div>' : ''}</section>
+        <section class="panel"><h2>Vägmärken</h2><p>Se ett märke och säg vad det betyder, eller tvärtom. ${QSIGNS.filter(s => S.q['sign:' + s.id]?.[2]).length} av ${QSIGNS.length} rätt hittills.</p><div><a class="btn primary" href="#practise/signs">Starta</a></div></section></div>
+        <section class="panel wide"><h2>Ett område i taget</h2><ul class="by">${K.AREAS.map(a => { const qs = K.QUESTIONS.filter(q => LESSON.get(q.l).area === a.id), k = qs.filter(q => S.q[q.id]?.[2]).length; return `<li><span><strong>${esc(a.sv)}</strong> <span class="small num">${k} av ${qs.length} rätt senast</span></span>${bar(k, qs.length)}<a class="btn" href="#practise/area-${a.id}" aria-label="10 frågor: ${esc(a.sv)}">10 frågor</a></li>`; }).join('')}</ul></section>
       </div>`;
   }
 
   /* ---------- mock test ---------- */
-  const mockIntro = () => `<div class="sess"><p class="crumb"><a href="#practise">Practise</a> / Mock test</p><h1 tabindex="-1">Mock test</h1>
-    <div class="panel"><ul class="plain"><li>${EXAM.n} questions, ${EXAM.min} minutes. The clock keeps running if you leave the page.</li><li>Five questions don’t count, and you aren’t told which. You pass with ${EXAM.pass} of the other ${EXAM.of}.</li><li>You can go back, change answers and flag questions for later. You see what was right when you hand in.</li><li>The real test uses other questions. Trafikverket doesn’t say how many come from each area, so the mix here is an estimate.</li></ul><div><button type="button" class="btn primary big" data-act="mock-go">Start the test</button></div></div>${S.tests.length ? `<div class="panel"><h2>Earlier tests</h2>${hist()}</div>` : ''}</div>`;
+  const mockIntro = () => `<div class="sess"><p class="crumb"><a href="#practise">Öva</a> / Övningsprov</p><h1 tabindex="-1">Övningsprov</h1>
+    <div class="panel"><ul class="plain"><li>${EXAM.n} frågor, ${EXAM.min} minuter. Klockan fortsätter att gå om du lämnar sidan.</li><li>Fem frågor räknas inte, och du får inte veta vilka. Du är godkänd med ${EXAM.pass} rätt av de andra ${EXAM.of}.</li><li>Du kan gå tillbaka, ändra svar och markera frågor som du vill titta på igen. Du ser vad som var rätt när du lämnar in.</li><li>Det riktiga provet har andra frågor. Trafikverket säger inte hur många som kommer från varje område, så fördelningen här är en uppskattning.</li></ul><div><button type="button" class="btn primary big" data-act="mock-go">Starta provet</button></div></div>${S.tests.length ? `<div class="panel"><h2>Tidigare prov</h2>${hist()}</div>` : ''}</div>`;
   function newMock() {
     const items = shuffle([...Object.entries(EXAM.mix).flatMap(([a, n]) => shuffle(K.QUESTIONS.filter(q => LESSON.get(q.l).area === a)).slice(0, n).map(q => ['b', q.id, shuffle([0, 1, 2, 3])])),
       ...shuffle(K.SIGNS.filter(s => 'ABCDEMS'.includes(s.g))).slice(0, EXAM.signs).map(s => ['s', s.id, Math.random() < .5 ? 1 : 0, signOpts(s)])]);
@@ -814,11 +818,11 @@ legend { font-size: 14px; font-weight: 600; color: var(--ink-2); padding: 0; mar
     const m = S.mock, box = $('#exam'); if (!box) return;
     if (m.res) return drawExamResult(box);
     const it = mockItem(m.items[m.i]), n = m.ans.filter(a => a != null).length, wide = matchMedia('(min-width: 980px)').matches, open = $('#nav70') ? $('#nav70').open : wide;
-    box.innerHTML = `<h1 class="vh" tabindex="-1">Mock test</h1><div class="exam-top"><span><span class="vh">Time left: </span><span class="clock" id="clock" role="timer"></span></span><span>${n} of ${EXAM.n} answered</span><button type="button" class="btn" data-act="mock-hand">Hand in</button></div>
-      <div class="exam"><div class="quiz"><div class="quiz-top"><span>Question ${m.i + 1} of ${EXAM.n}</span><span></span></div>${picHtml(it)}<p class="quiz-q" id="qh" tabindex="-1">${it.q}</p>
+    box.innerHTML = `<h1 class="vh" tabindex="-1">Övningsprov</h1><div class="exam-top"><span><span class="vh">Tid kvar: </span><span class="clock" id="clock" role="timer"></span></span><span>${n} av ${EXAM.n} besvarade</span><button type="button" class="btn" data-act="mock-hand">Lämna in</button></div>
+      <div class="exam"><div class="quiz"><div class="quiz-top"><span>Fråga ${m.i + 1} av ${EXAM.n}</span><span></span></div>${picHtml(it)}<p class="quiz-q" id="qh" tabindex="-1">${it.q}</p>
         <div class="opts${it.pics ? ' pics' : ''}" role="group" aria-labelledby="qh">${it.opts.map((o, i) => optHtml(it, i, 'mock-ans', '', m.ans[m.i] === i)).join('')}</div>
-        <div class="row between"><button type="button" class="btn" data-act="mock-to" data-i="${m.i - 1}" data-key="mp"${m.i ? '' : ' disabled'}>Previous</button><button type="button" class="btn" data-act="mock-flag" data-key="mf" aria-pressed="${m.flag.includes(m.i)}">${m.flag.includes(m.i) ? 'Remove flag' : 'Flag for later'}</button>${m.i + 1 < EXAM.n ? `<button type="button" class="btn primary" data-act="mock-to" data-i="${m.i + 1}" data-key="mn">Next <kbd>Enter</kbd></button>` : '<button type="button" class="btn primary" data-act="mock-hand" data-key="mn">Hand in</button>'}</div></div>
-        <details class="panel" id="nav70"${open ? ' open' : ''}><summary><strong>All questions</strong></summary><p class="small">Dark means answered, a yellow dot means flagged.</p><div class="grid70">${m.items.map((_, i) => `<button type="button" class="${m.ans[i] != null ? 'has' : ''}${m.flag.includes(i) ? ' flag' : ''}" data-act="mock-to" data-i="${i}" aria-label="Question ${i + 1}${m.ans[i] != null ? ', answered' : ''}${m.flag.includes(i) ? ', flagged' : ''}"${i === m.i ? ' aria-current="true"' : ''}>${i + 1}</button>`).join('')}</div></details></div>`;
+        <div class="row between"><button type="button" class="btn" data-act="mock-to" data-i="${m.i - 1}" data-key="mp"${m.i ? '' : ' disabled'}>Föregående</button><button type="button" class="btn" data-act="mock-flag" data-key="mf" aria-pressed="${m.flag.includes(m.i)}">${m.flag.includes(m.i) ? 'Ta bort markering' : 'Markera'}</button>${m.i + 1 < EXAM.n ? `<button type="button" class="btn primary" data-act="mock-to" data-i="${m.i + 1}" data-key="mn">Nästa <kbd>Enter</kbd></button>` : '<button type="button" class="btn primary" data-act="mock-hand" data-key="mn">Lämna in</button>'}</div></div>
+        <details class="panel" id="nav70"${open ? ' open' : ''}><summary><strong>Alla frågor</strong></summary><p class="small">Mörk ruta: besvarad. Gul prick: markerad.</p><div class="grid70">${m.items.map((_, i) => `<button type="button" class="${m.ans[i] != null ? 'has' : ''}${m.flag.includes(i) ? ' flag' : ''}" data-act="mock-to" data-i="${i}" aria-label="Fråga ${i + 1}${m.ans[i] != null ? ', besvarad' : ''}${m.flag.includes(i) ? ', markerad' : ''}"${i === m.i ? ' aria-current="true"' : ''}>${i + 1}</button>`).join('')}</div></details></div>`;
     showTime();
   }
   function handIn(auto) {
@@ -832,52 +836,52 @@ legend { font-size: 14px; font-weight: 600; color: var(--ink-2); padding: 0; mar
   function drawExamResult(box) {
     const m = S.mock, r = m.res, ok = r.s >= EXAM.pass, bad = m.items.map((x, i) => [mockItem(x), m.ans[i], i]).filter(([it, a]) => a == null || !it.opts[a].ok);
     const weak = Object.entries(r.by).sort((a, b) => a[1][0] / a[1][1] - b[1][0] / b[1][1])[0];
-    box.innerHTML = `<div class="sess"><p class="crumb"><a href="#practise">Practise</a> / Mock test</p><h1 tabindex="-1">${ok ? 'Passed' : 'Not passed this time'}</h1>
-      <div class="panel score"><p class="big">${r.s} of ${EXAM.of}</p><div class="pass${ok ? '' : ' no'}" aria-hidden="true"><span style="width:${r.s / EXAM.of * 100}%"></span></div><p>${ok ? `You needed ${EXAM.pass}.` : `You need ${EXAM.pass}, so ${EXAM.pass - r.s} more.`} ${r.auto ? 'The time ran out.' : `It took ${some(r.min, 'minute')}.`}</p></div>
-      <div class="panel"><h2>By area</h2><ul class="by">${K.AREAS.filter(a => r.by[a.id]).map(a => { const [k, n] = r.by[a.id]; return `<li><span><strong>${esc(a.en)}</strong> <span class="small num">${k} of ${n}</span></span>${bar(k, n)}<a class="btn" href="#practise/area-${a.id}" aria-label="Practise ${esc(a.en)}">Practise</a></li>`; }).join('')}</ul>${bad.length ? `<p class="small">Weakest: ${esc(AREA.get(weak[0]).en)}. On the real test too, you only get to know the areas, not the questions.</p>` : ''}</div>
-      <div class="row"><button type="button" class="btn primary" data-act="mock-new">New mock test</button>${bad.length ? '<a class="btn" href="#practise/mistakes">Practise the mistakes</a>' : ''}</div>
-      ${bad.length ? `<div class="panel"><h2>What you missed</h2><ul class="review">${bad.map(([it, a, i]) => reviewRow({ ...it, q: it.q + (m.skip.includes(i) ? ' <span class="chip">didn’t count</span>' : '') }, a)).join('')}</ul></div>` : ''}</div>`;
+    box.innerHTML = `<div class="sess"><p class="crumb"><a href="#practise">Öva</a> / Övningsprov</p><h1 tabindex="-1">${ok ? 'Godkänt' : 'Underkänt den här gången'}</h1>
+      <div class="panel score"><p class="big">${r.s} av ${EXAM.of}</p><div class="pass${ok ? '' : ' no'}" aria-hidden="true"><span style="width:${r.s / EXAM.of * 100}%"></span></div><p>${ok ? `Gränsen för godkänt är ${EXAM.pass}.` : `Gränsen för godkänt är ${EXAM.pass}, så det saknades ${EXAM.pass - r.s}.`} ${r.auto ? 'Tiden tog slut.' : `Det tog ${some(r.min, 'minut', 'minuter')}.`}</p></div>
+      <div class="panel"><h2>Resultat per område</h2><ul class="by">${K.AREAS.filter(a => r.by[a.id]).map(a => { const [k, n] = r.by[a.id]; return `<li><span><strong>${esc(a.sv)}</strong> <span class="small num">${k} av ${n}</span></span>${bar(k, n)}<a class="btn" href="#practise/area-${a.id}" aria-label="Öva: ${esc(a.sv)}">Öva</a></li>`; }).join('')}</ul>${bad.length ? `<p class="small">Svagast: ${esc(AREA.get(weak[0]).sv)}. På det riktiga provet får du bara veta inom vilka områden du svarade fel, inte på vilka frågor.</p>` : ''}</div>
+      <div class="row"><button type="button" class="btn primary" data-act="mock-new">Nytt övningsprov</button>${bad.length ? '<a class="btn" href="#practise/mistakes">Öva på dina misstag</a>' : ''}</div>
+      ${bad.length ? `<div class="panel"><h2>Det här missade du</h2><ul class="review">${bad.map(([it, a, i]) => reviewRow({ ...it, q: it.q + (m.skip.includes(i) ? ' <span class="chip">räknades inte</span>' : '') }, a)).join('')}</ul></div>` : ''}</div>`;
   }
 
   /* ---------- driving ---------- */
-  const LEVEL = ['Not tried', 'Tried', 'With help', 'On my own'];
-  const hours = m => m < 60 ? `${m} min` : `${Math.floor(m / 60)} h${m % 60 ? ` ${m % 60} min` : ''}`;
-  const skillHtml = s => { const n = S.skills[s.id] || 0; return `<details id="sk-${s.id}"><summary><span class="lvl l${n}" aria-hidden="true"><u></u><u></u><u></u></span><span><b>${esc(s.en)}</b><i lang="sv">${esc(s.sv)}</i></span><span class="small">${n ? LEVEL[n] : ''}<span class="vh">${n ? '' : LEVEL[0]}</span></span><span class="chev">${I.chev}</span></summary>
-    <div class="sk-b"><p>${md(s.how)}</p><p><strong>Ready when:</strong> ${md(s.ready)}</p><div class="row" role="group" aria-label="How far you have come">${[1, 2, 3].map(i => `<button type="button" class="pick" data-act="skill" data-id="${s.id}" data-n="${i}" data-key="sk-${s.id}${i}" aria-pressed="${n === i}">${LEVEL[i]}</button>`).join('')}${s.les ? `<a class="btn quiet" href="#theory/${s.les}">Read: ${esc(LESSON.get(s.les).en)}</a>` : ''}</div></div></details>`; };
-  const subnav = cur => `<nav class="sub" aria-label="Driving">${[['#drive', 'Skills and log'], ['#drive/test', 'Test day']].map(([h, t]) => `<a href="${h}"${h === cur ? ' aria-current="page"' : ''}>${t}</a>`).join('')}</nav>`;
+  const LEVEL = ['Inte provat', 'Provat', 'Med hjälp', 'På egen hand'];
+  const hours = m => m < 60 ? `${m} min` : `${Math.floor(m / 60)} tim${m % 60 ? ` ${m % 60} min` : ''}`;
+  const skillHtml = s => { const n = S.skills[s.id] || 0; return `<details id="sk-${s.id}"><summary><span class="lvl l${n}" aria-hidden="true"><u></u><u></u><u></u></span><b>${esc(s.sv)}</b><span class="small">${n ? LEVEL[n] : ''}<span class="vh">${n ? '' : LEVEL[0]}</span></span><span class="chev">${I.chev}</span></summary>
+    <div class="sk-b"><p>${md(s.how)}</p><p><strong>Klart när:</strong> ${md(s.ready)}</p><div class="row" role="group" aria-label="Hur långt du har kommit">${[1, 2, 3].map(i => `<button type="button" class="pick" data-act="skill" data-id="${s.id}" data-n="${i}" data-key="sk-${s.id}${i}" aria-pressed="${n === i}">${LEVEL[i]}</button>`).join('')}${s.les ? `<a class="btn quiet" href="#theory/${s.les}">Läs: ${esc(LESSON.get(s.les).sv)}</a>` : ''}</div></div></details>`; };
+  const subnav = cur => `<nav class="sub" aria-label="Körning">${[['#drive', 'Moment och körpass'], ['#drive/test', 'Provdagen']].map(([h, t]) => `<a href="${h}"${h === cur ? ' aria-current="page"' : ''}>${t}</a>`).join('')}</nav>`;
   function logPanel() {
     const all = [...S.log].sort((a, b) => b.d.localeCompare(a.d) || b.id - a.id), sum = f => all.filter(f).reduce((n, x) => n + x.m, 0), total = sum(() => true), list = logAll ? all : all.slice(0, 6);
     const none = R.CONDITIONS.filter(([k]) => !sum(x => x.c.includes(k))).map(x => x[1].toLowerCase());
-    return `<section class="panel"><h2>Driving log</h2>
-      <form class="log-f" id="logf"><div class="g2"><label class="field">Date<input type="date" name="d" value="${iso()}" max="${iso()}" required></label><label class="field">Minutes<input type="number" name="m" min="5" max="600" step="5" value="45" inputmode="numeric" required></label></div>
-        <label class="field">With<select name="w"><option value="h">Supervisor</option><option value="s">Driving school</option></select></label>
-        <fieldset><legend>What was it like?</legend><div class="checks">${R.CONDITIONS.map(([k, t]) => `<label><input type="checkbox" name="c" value="${k}"><span>${t}</span></label>`).join('')}</div></fieldset>
-        <label class="field">Note for next time<input type="text" name="n" maxlength="200" autocomplete="off"></label><div><button class="btn primary">Add the drive</button></div></form>
-      ${all.length ? `<div class="totals"><div><b>${hours(total)}</b><span>in all</span></div><div><b>${all.length}</b><span>${all.length === 1 ? 'drive' : 'drives'}</span></div><div><b>${hours(sum(x => x.w === 's'))}</b><span>with a school</span></div></div>
-        ${none.length ? `<p class="small">Not practised yet: ${none.join(', ')}.</p>` : ''}
-        <ul class="logs">${list.map(x => `<li><span>${nice(x.d)}, ${hours(x.m)}</span><button type="button" class="btn quiet" data-act="unlog" data-id="${x.id}" aria-label="Remove the drive on ${nice(x.d)}">Remove</button><small>${esc([x.w === 's' ? 'Driving school' : 'Supervisor', ...R.CONDITIONS.filter(([k]) => x.c.includes(k)).map(c => c[1].toLowerCase()), x.n].filter(Boolean).join(', '))}</small></li>`).join('')}</ul>${all.length > 6 ? `<div><button type="button" class="btn quiet" data-act="logall">${logAll ? 'Show fewer' : `Show all ${all.length}`}</button></div>` : ''}` : '<p class="small">Nothing logged yet. Your drives end up here, with the hours added up.</p>'}</section>`;
+    return `<section class="panel"><h2>Dina körpass</h2>
+      <form class="log-f" id="logf"><div class="g2"><label class="field">Datum<input type="date" name="d" value="${iso()}" max="${iso()}" required></label><label class="field">Minuter<input type="number" name="m" min="5" max="600" step="5" value="45" inputmode="numeric" required></label></div>
+        <label class="field">Med<select name="w"><option value="h">Handledare</option><option value="s">Trafikskola</option></select></label>
+        <fieldset><legend>Vägar och förhållanden</legend><div class="checks">${R.CONDITIONS.map(([k, t]) => `<label><input type="checkbox" name="c" value="${k}"><span>${t}</span></label>`).join('')}</div></fieldset>
+        <label class="field">Att tänka på nästa gång<input type="text" name="n" maxlength="200" autocomplete="off"></label><div><button class="btn primary">Lägg till körpasset</button></div></form>
+      ${all.length ? `<div class="totals"><div><b>${hours(total)}</b><span>totalt</span></div><div><b>${all.length}</b><span>körpass</span></div><div><b>${hours(sum(x => x.w === 's'))}</b><span>med trafikskola</span></div></div>
+        ${none.length ? `<p class="small">Inte övat än: ${none.join(', ')}.</p>` : ''}
+        <ul class="logs">${list.map(x => `<li><span>${nice(x.d)}, ${hours(x.m)}</span><button type="button" class="btn quiet" data-act="unlog" data-id="${x.id}" aria-label="Ta bort körpasset den ${nice(x.d)}">Ta bort</button><small>${esc([x.w === 's' ? 'Trafikskola' : 'Handledare', ...R.CONDITIONS.filter(([k]) => x.c.includes(k)).map(c => c[1].toLowerCase()), x.n].filter(Boolean).join(', '))}</small></li>`).join('')}</ul>${all.length > 6 ? `<div><button type="button" class="btn quiet" data-act="logall">${logAll ? 'Visa färre' : `Visa alla ${all.length}`}</button></div>` : ''}` : '<p class="small">Inga körpass än. De som du lägger till visas här, med den sammanlagda tiden.</p>'}</section>`;
   }
   let logAll = false;
   function drive(sub) {
     if (sub === 'test') return testDay();
     const firstOpen = R.STAGES.find(st => st.skills.some(([id]) => (S.skills[id] || 0) < 3));
-    return `<div class="head"><h1 tabindex="-1">Driving</h1><p class="lede">${SKILLS.length} skills in ${R.STAGES.length} stages, from an empty car park to a trial test. Go in order, but go back when something feels shaky.</p></div>${subnav('#drive')}
-      <div class="drive"><div class="stack">${R.STAGES.map((st, i) => { const k = st.skills.filter(([id]) => S.skills[id] === 3).length; return `<section class="panel"><div class="row between"><h2>${i + 1}. ${esc(st.en)}</h2><span class="small num">${k} of ${st.skills.length} on your own</span></div><p><i lang="sv">${esc(st.sv)}</i>. ${esc(st.where)}</p>${bar(k, st.skills.length)}<div class="skills">${SKILLS.filter(s => s.st === st).map(skillHtml).join('')}</div></section>`; }).join('')}</div>
-        <div class="stack">${logPanel()}<section class="panel"><h2>For your supervisor</h2><ul class="plain">${R.SUPERVISOR.map(x => `<li>${md(x)}</li>`).join('')}</ul></section></div></div>`;
+    return `<div class="head"><h1 tabindex="-1">Övningskörning</h1><p class="lede">${SKILLS.length} moment i ${R.STAGES.length} etapper, från en tom parkeringsplats till ett genrep inför körprovet. Ta dem i ordning, men gå tillbaka när något känns osäkert.</p></div>${subnav('#drive')}
+      <div class="drive"><div class="stack">${R.STAGES.map((st, i) => { const k = st.skills.filter(([id]) => S.skills[id] === 3).length; return `<section class="panel"><div class="row between"><h2>${i + 1}. ${esc(st.sv)}</h2><span class="small num">${k} av ${st.skills.length} på egen hand</span></div><p>${md(st.where)}</p>${bar(k, st.skills.length)}<div class="skills">${SKILLS.filter(s => s.st === st).map(skillHtml).join('')}</div></section>`; }).join('')}</div>
+        <div class="stack">${logPanel()}<section class="panel"><h2>Till din handledare</h2><ul class="plain">${R.SUPERVISOR.map(x => `<li>${md(x)}</li>`).join('')}</ul></section></div></div>`;
   }
   function testDay() {
     const T = R.TESTDAY, list = (h, x) => `<section class="panel"><h2>${h}</h2><ul class="cl">${x.map(([id, t]) => `<li><label><input type="checkbox" data-check="${id}"${S.checks[id] ? ' checked' : ''}><span>${esc(t)}</span></label></li>`).join('')}</ul></section>`;
-    return `<div class="head"><h1 tabindex="-1">Test day</h1><p class="lede">What to bring, what happens and what the examiner looks for.</p></div>${subnav('#drive/test')}
-      <div class="hub">${list('Before the theory test', T.theory)}${list('Before the driving test', T.drive)}
-        <section class="panel"><h2>How the driving test goes</h2><p>45 minutes are set aside for it.</p><ol class="plain">${T.course.map(x => `<li>${md(x)}</li>`).join('')}</ol><div class="row"><a class="btn" href="#theory/c-check">Repeat the safety check</a></div></section>
-        <div class="stack"><section class="panel"><h2>What they judge</h2><p>The examiner judges the drive as a whole, in five areas:</p><ul class="plain">${T.judge.map(([a, b]) => `<li>${esc(a)}, <i lang="sv">${esc(b)}</i></li>`).join('')}</ul></section>
-        <section class="panel"><h2>Good to know</h2><ul class="plain">${T.know.map(x => `<li>${md(x)}</li>`).join('')}</ul></section></div></div>`;
+    return `<div class="head"><h1 tabindex="-1">Provdagen</h1><p class="lede">Vad du ska ta med, vad som händer och vad förarprövaren tittar på.</p></div>${subnav('#drive/test')}
+      <div class="hub">${list('Före teoriprovet', T.theory)}${list('Före körprovet', T.drive)}
+        <section class="panel"><h2>Så går körprovet till</h2><p>Provet är 45 minuter långt.</p><ol class="plain">${T.course.map(x => `<li>${md(x)}</li>`).join('')}</ol><div class="row"><a class="btn" href="#theory/c-check">Repetera säkerhetskontrollen</a></div></section>
+        <div class="stack"><section class="panel"><h2>Det här bedöms</h2><p>Förarprövaren bedömer körningen som helhet, inom fem områden:</p><ul class="plain">${T.judge.map(a => `<li>${esc(a)}</li>`).join('')}</ul></section>
+        <section class="panel"><h2>Bra att veta</h2><ul class="plain">${T.know.map(x => `<li>${md(x)}</li>`).join('')}</ul></section></div></div>`;
   }
 
   /* ---------- drawing and routes ---------- */
   const VIEWS = { road, theory, numbers, words, signs, practise, drive };
   const TAB = { numbers: 'theory', words: 'theory' };
-  const NAV = [['road', 'Road map'], ['theory', 'Theory'], ['signs', 'Signs'], ['practise', 'Practise'], ['drive', 'Driving']];
+  const NAV = [['road', 'Översikt'], ['theory', 'Teori'], ['signs', 'Vägmärken'], ['practise', 'Öva'], ['drive', 'Körning']];
   $('#tabs').innerHTML = NAV.map(([id, t]) => `<a href="#${id}" data-tab="${id}">${I[id]}${t}</a>`).join('');
   $('#brand').innerHTML = `${SIGN.get('B4').svg}<span>Körkort</span>`;
   let here = ['road'];
@@ -903,9 +907,9 @@ legend { font-size: 14px; font-weight: 600; color: var(--ink-2); padding: 0; mar
     $$('[data-tool="stop"]').forEach(drawStop);
     const tab = TAB[v] || v; $$('#tabs a').forEach(a => a.dataset.tab === tab ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
     if (v === 'practise' && sub === 'cards') startCards();
-    else if (v === 'practise' && RUN[sub]) { const items = RUN[sub][1](); if (items.length) startQuiz('#sess', items); else $('#sess').innerHTML = '<div class="panel"><p>Nothing here right now.</p><div><a class="btn" href="#practise">Back to practise</a></div></div>'; }
+    else if (v === 'practise' && RUN[sub]) { const items = RUN[sub][1](); if (items.length) startQuiz('#sess', items); else $('#sess').innerHTML = '<div class="panel"><p>Det finns inget här just nu.</p><div><a class="btn" href="#practise">Tillbaka till Öva</a></div></div>'; }
     else if (v === 'practise' && sub === 'mock' && S.mock) { drawExam(); if (!S.mock.res) clock = setInterval(showTime, 1000); }
-    const h = $('#main h1'); document.title = v === 'road' ? 'Körkort: your road to a Swedish driving licence' : `${h ? h.textContent : 'Körkort'} | Körkort`;
+    const h = $('#main h1'); document.title = v === 'road' ? 'Din väg till körkort' : `${h ? h.textContent : 'Körkort'} | Körkort`;
   }
   /* the same view again, with new contents; quizzes, cards and the mock test start over */
   function refresh(open = [], close = []) {
@@ -924,7 +928,7 @@ legend { font-size: 14px; font-weight: 600; color: var(--ink-2); padding: 0; mar
   /* ---------- toast, export, import ---------- */
   let toastT = 0, undo = null;
   function toast(text, back) {
-    undo = back || null; const t = $('#toast'); t.innerHTML = `<span>${esc(text)}</span>${back ? '<button type="button" data-act="undo">Undo</button>' : ''}`; t.hidden = false;
+    undo = back || null; const t = $('#toast'); t.innerHTML = `<span>${esc(text)}</span>${back ? '<button type="button" data-act="undo">Ångra</button>' : ''}`; t.hidden = false;
     clearTimeout(toastT); toastT = setTimeout(() => { t.hidden = true; undo = null; }, back ? 8000 : 4000);
   }
   const b64 = u => { let s = ''; for (let i = 0; i < u.length; i += 8192) s += String.fromCharCode(...u.subarray(i, i + 8192)); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
@@ -946,11 +950,11 @@ legend { font-size: 14px; font-weight: 600; color: var(--ink-2); padding: 0; mar
     return o;
   }
   let incoming = null;
-  const tell = d => [some(Object.keys(d.steps).length, 'step') + ' done', some(Object.keys(d.learned).length, 'lesson') + ' learned', some(Object.keys(d.skills).length, 'skill') + ' started', some(d.log.length, 'logged drive')];
+  const tell = d => [some(Object.keys(d.steps).length, 'steg klart', 'steg klara'), some(Object.keys(d.learned).length, 'lektion klar', 'lektioner klara'), some(Object.keys(d.skills).length, 'moment påbörjat', 'moment påbörjade'), some(d.log.length, 'körpass')];
   async function offer(code) {
     history.replaceState(null, '', '#road');
-    try { incoming = await unpack(code); } catch { return toast('That progress link is broken. Copy it again from the other device.'); }
-    dialog(`<h2 id="dlg-h" tabindex="-1">Use the progress in this link?</h2><p>The link has: ${tell(incoming).join(', ')}.</p><p>This browser has: ${tell(S).join(', ')}. It will be replaced.</p><div class="row"><button type="button" class="btn primary" data-act="take">Replace with the link</button><button type="button" class="btn" data-act="close">Keep what is here</button></div>`);
+    try { incoming = await unpack(code); } catch { return toast('Länken fungerar inte. Kopiera den igen från den andra enheten.'); }
+    dialog(`<h2 id="dlg-h" tabindex="-1">Vill du använda det som finns i länken?</h2><p>I länken finns: ${tell(incoming).join(', ')}.</p><p>I den här webbläsaren finns: ${tell(S).join(', ')}. Det ersätts.</p><div class="row"><button type="button" class="btn primary" data-act="take">Ersätt med länken</button><button type="button" class="btn" data-act="close">Behåll det som finns här</button></div>`);
   }
   function swap(next, text) { const old = copy(Object.fromEntries(Object.keys(BLANK).map(k => [k, S[k]]))); Object.assign(S, next); put(...Object.keys(BLANK)); refresh(); toast(text, () => { Object.assign(S, old); put(...Object.keys(BLANK)); refresh(); }); }
 
@@ -958,20 +962,20 @@ legend { font-size: 14px; font-weight: 600; color: var(--ink-2); padding: 0; mar
   const ACT = {
     skip() { main.focus(); },
     step({ id }) {
-      const s = stepOf(id), was = done(s); if (was && s.meter && !S.steps[id]) return toast(`Undo ${s.meter === 'theory' ? 'a lesson' : 'a skill'} instead: this step is done when all of them are.`);
-      if (was) delete S.steps[id]; else S.steps[id] = 1; put('steps'); const n = current(); refresh(was ? [] : n ? ['sd-' + n.id] : [], was ? [] : ['sd-' + id]); toast(was ? 'Marked as not done' : `Done: ${s.en}`, () => { if (was) S.steps[id] = 1; else delete S.steps[id]; put('steps'); refresh(['sd-' + id]); });
+      const s = stepOf(id), was = done(s); if (was && s.meter && !S.steps[id]) return toast(`Steget är klart när alla ${s.meter === 'theory' ? 'lektioner' : 'moment'} är det. Ångra ${s.meter === 'theory' ? 'en lektion' : 'ett moment'} i stället.`);
+      if (was) delete S.steps[id]; else S.steps[id] = 1; put('steps'); const n = current(); refresh(was ? [] : n ? ['sd-' + n.id] : [], was ? [] : ['sd-' + id]); toast(was ? 'Markerat som inte klart' : `Steg ${R.STEPS.indexOf(s) + 1} är klart`, () => { if (was) S.steps[id] = 1; else delete S.steps[id]; put('steps'); refresh(['sd-' + id]); });
     },
     goto({ id }, e) { e.preventDefault(); const d = $('#sd-' + id); d.open = true; $('#st-' + id).scrollIntoView({ block: 'start' }); $('summary', d).focus({ preventScroll: true }); },
     toskill({ id }, e) { e.preventDefault(); history.pushState(null, '', '#drive'); route(true); const d = $('#sk-' + id); d.open = true; d.scrollIntoView({ block: 'center' }); $('summary', d).focus({ preventScroll: true }); },
     learn({ id }) {
       const l = LESSON.get(id), on = !S.learned[id]; if (on) S.learned[id] = 1; else delete S.learned[id]; put('learned');
       const nx = K.LESSONS[l.i + 1]; $('#mark').innerHTML = markHtml(l, nx); $$('.lesson-side a').forEach(a => { if (a.hash === '#theory/' + id) $('.tick', a).classList.toggle('on', on); }); if (quiz && !quiz.items[quiz.i]) drawQuiz();
-      ($('#mark a.primary') || $('#mark button')).focus({ preventScroll: true }); $('#mark').scrollIntoView({ block: 'nearest' }); if (on && learned() === K.LESSONS.length) toast('That was the last lesson. The theory step on the road map is done.');
+      ($('#mark a.primary') || $('#mark button')).focus({ preventScroll: true }); $('#mark').scrollIntoView({ block: 'nearest' }); if (on && learned() === K.LESSONS.length) toast('Det var den sista lektionen. Teoristeget i översikten är klart.');
     },
     check({ id }) { startQuiz('#check', shuffle(K.QUESTIONS.filter(q => q.l === id)).map(q => bankItem(q)), { inLesson: id }); $('#qh').focus({ preventScroll: true }); inView($('#check')); },
     answer({ i }) { answer(+i); }, next() { nextQ(); }, again() { route(); },
     flip() { deck.open = true; drawCard(); }, grade({ ok }) { grade(ok === '1'); },
-    deck({ d }) { const off = new Set(S.prefs.off || []); if (off.has(d)) off.delete(d); else off.add(d); if (off.size === 3) return toast('Keep at least one kind of card.'); S.prefs.off = [...off]; put('prefs'); refresh(); },
+    deck({ d }) { const off = new Set(S.prefs.off || []); if (off.has(d)) off.delete(d); else off.add(d); if (off.size === 3) return toast('Behåll minst en typ av kort.'); S.prefs.off = [...off]; put('prefs'); refresh(); },
     stop({ k, v }, e, el) { stop[k] = k === 't' ? +v : v; const box = el.closest('.tool'), open = $('#stop-table').open; drawStop(box); $('#stop-table').open = open; $(`[data-key="stop-${k}${v}"]`).focus({ preventScroll: true }); },
     group({ g }) { lib.g = g; $$('[data-act="group"]').forEach(b => b.setAttribute('aria-pressed', b.dataset.g === g)); $('#lib').innerHTML = libHtml(); },
     signnav({ id }) { openSign(id); }, close() { dlg.close(); },
@@ -979,17 +983,17 @@ legend { font-size: 14px; font-weight: 600; color: var(--ink-2); padding: 0; mar
     'mock-ans'({ i }) { const m = S.mock; m.ans[m.i] = m.ans[m.i] === +i ? null : +i; put('mock'); drawExam(); const b = $('[data-key="mn"]'); b.focus({ preventScroll: true }); b.scrollIntoView({ block: 'nearest' }); },
     'mock-to'({ i }) { S.mock.i = Math.max(0, Math.min(EXAM.n - 1, +i)); put('mock'); drawExam(); $('#qh').focus({ preventScroll: true }); if (matchMedia('(max-width: 979px)').matches) scrollTo(0, 0); },
     'mock-flag'() { const m = S.mock; m.flag = m.flag.includes(m.i) ? m.flag.filter(x => x !== m.i) : [...m.flag, m.i]; put('mock'); drawExam(); $('[data-key="mf"]').focus({ preventScroll: true }); },
-    'mock-hand'() { const n = S.mock.ans.filter(a => a == null).length, f = S.mock.flag.length; dialog(`<h2 id="dlg-h" tabindex="-1">Hand in the test?</h2><p>${n ? `${some(n, 'question')} without an answer. A guess costs nothing.` : 'You have answered every question.'}${f ? ` ${some(f, 'question')} flagged.` : ''}</p><div class="row"><button type="button" class="btn primary" data-act="mock-end">Hand in</button><button type="button" class="btn" data-act="close">Keep going</button></div>`); },
+    'mock-hand'() { const n = S.mock.ans.filter(a => a == null).length, f = S.mock.flag.length; dialog(`<h2 id="dlg-h" tabindex="-1">Lämna in provet?</h2><p>${n ? `${some(n, ...ASKED)} saknar svar. Det kostar inget att gissa.` : 'Du har svarat på alla frågor.'}${f ? ` ${some(f, 'fråga är markerad', 'frågor är markerade')}.` : ''}</p><div class="row"><button type="button" class="btn primary" data-act="mock-end">Lämna in</button><button type="button" class="btn" data-act="close">Fortsätt provet</button></div>`); },
     'mock-end'() { dlg.close(); handIn(false); },
     skill({ id, n }) { const v = +n; if (S.skills[id] === v) delete S.skills[id]; else S.skills[id] = v; put('skills'); refresh(); },
-    unlog({ id }) { const i = S.log.findIndex(x => x.id === +id), [x] = S.log.splice(i, 1); put('log'); refresh(); toast('Drive removed', () => { S.log.splice(i, 0, x); put('log'); refresh(); }); },
+    unlog({ id }) { const i = S.log.findIndex(x => x.id === +id), [x] = S.log.splice(i, 1); put('log'); refresh(); toast('Körpasset är borttaget', () => { S.log.splice(i, 0, x); put('log'); refresh(); }); },
     logall() { logAll = !logAll; refresh(); },
     async share() {
       const url = location.href.split('#')[0] + '#progress=' + await pack(); let ok = true; try { await navigator.clipboard.writeText(url); } catch { ok = false; }
-      dialog(`<h2 id="dlg-h" tabindex="-1">${ok ? 'Link copied' : 'Copy this link'}</h2><p>Open it on your phone or another computer to carry on there. It holds everything you have ticked off, your dates and your driving log, so only give it to people who may see that.</p><label class="field">Link<input class="search" readonly value="${esc(url)}"></label><div><button type="button" class="btn primary" data-act="close">Close</button></div>`);
+      dialog(`<h2 id="dlg-h" tabindex="-1">${ok ? 'Länken är kopierad' : 'Kopiera länken'}</h2><p>Öppna den i mobilen eller på en annan dator för att fortsätta där. Den innehåller allt du har markerat, dina datum och dina körpass, så ge den bara till någon som får se det.</p><label class="field">Länk<input class="search" readonly value="${esc(url)}"></label><div><button type="button" class="btn primary" data-act="close">Stäng</button></div>`);
     },
-    reset() { dialog(`<h2 id="dlg-h" tabindex="-1">Start over?</h2><p>This removes ${tell(S).filter(x => !x.startsWith('0 ')).concat('all your answers and cards in this browser').join(', ').replace(/, (?=all)/, ' and ')}.</p><div class="row"><button type="button" class="btn primary" data-act="wipe">Remove my progress</button><button type="button" class="btn" data-act="close">Keep it</button></div>`); },
-    wipe() { dlg.close(); S.mock = null; put('mock'); swap(copy(BLANK), 'Progress removed'); }, take() { dlg.close(); swap(incoming, 'Progress loaded from the link'); },
+    reset() { dialog(`<h2 id="dlg-h" tabindex="-1">Börja om?</h2><p>Det här tas bort från den här webbläsaren: ${tell(S).filter(x => !x.startsWith('0 ')).concat('alla dina svar och kort').join(', ').replace(/, (?=alla)/, ' och ')}.</p><div class="row"><button type="button" class="btn primary" data-act="wipe">Ta bort mina framsteg</button><button type="button" class="btn" data-act="close">Behåll dem</button></div>`); },
+    wipe() { dlg.close(); S.mock = null; put('mock'); swap(copy(BLANK), 'Dina framsteg är borttagna'); }, take() { dlg.close(); swap(incoming, 'Framstegen från länken är inlästa'); },
     undo() { const f = undo; $('#toast').hidden = true; undo = null; f?.(); }
   };
   document.addEventListener('click', e => {
@@ -1010,12 +1014,12 @@ legend { font-size: 14px; font-weight: 600; color: var(--ink-2); padding: 0; mar
       if (e.target.value && e.target.value < '2000') return; // the year is still being typed
       if (e.target.value) S.dates[date] = e.target.value; else delete S.dates[date]; put('dates');
       const t = TIMED.find(x => x.key === date), s = t ? stepOf(t.step) : stepOf('book'), ok = t ? S.dates[date] && S.dates[date] <= iso() : S.dates.ktestAt && S.dates.dtestAt;
-      if (ok && !done(s)) { S.steps[s.id] = 1; put('steps'); toast(`Done: ${s.en}`); } refresh(['sd-' + s.id]);
+      if (ok && !done(s)) { S.steps[s.id] = 1; put('steps'); toast(`Steg ${R.STEPS.indexOf(s) + 1} är klart`); } refresh(['sd-' + s.id]);
     }
   });
   document.addEventListener('submit', e => {
     if (e.target.id !== 'logf') return; e.preventDefault(); const f = new FormData(e.target);
-    S.log.push({ id: Math.max(0, ...S.log.map(x => x.id)) + 1, d: f.get('d'), m: Math.round(+f.get('m')), w: f.get('w'), c: f.getAll('c'), n: f.get('n').trim() }); put('log'); refresh(); e.target.reset(); toast('Drive added');
+    S.log.push({ id: Math.max(0, ...S.log.map(x => x.id)) + 1, d: f.get('d'), m: Math.round(+f.get('m')), w: f.get('w'), c: f.getAll('c'), n: f.get('n').trim() }); put('log'); refresh(); e.target.reset(); toast('Körpasset är tillagt');
   });
   document.addEventListener('keydown', e => {
     if (e.ctrlKey || e.metaKey || e.altKey || dlg.open || /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)) return;
