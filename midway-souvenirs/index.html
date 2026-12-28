@@ -563,9 +563,8 @@ kbd { font-family: var(--f-mono); font-size: 12px; padding: 0 4px; border: 1px s
     if (imp.colored) status += ` Recognised ${known.length}${checks ? `; ${checks} marked “check” are less certain` : ''}.`;
     $('#imp-status').innerHTML = status;
     const notes = [];
-    if (imp.mode === 'pictures') notes.push('The icons aren\'t in the English alphabetical order this page expects (is the game in another language?), so they were matched on pictures alone. Please look over the list.');
-    else if (!imp.complete) notes.push(`The screenshot shows ${imp.icons} of the game's icons. Matches are surest with the whole list in view, gray icons included.`);
-    if (imp.rows.some(x => !x.id)) notes.push('Icons without a match may be souvenirs this page doesn\'t list yet (the game counts 186, midwaymadness.org 184).');
+    if (!imp.complete) notes.push(`The screenshot shows ${imp.icons} of the game's ${ALL.length} icons, so use “Add” unless the rest are uncollected.`);
+    if (imp.rows.some(x => !x.id)) notes.push('Icons without a match may be souvenirs this page doesn\'t list yet.');
     const row = (x, i) => {
       const s = x.id && BY_ID[x.id];
       // Alternatives only where the match is doubtful; a wrong confident match can be unticked.

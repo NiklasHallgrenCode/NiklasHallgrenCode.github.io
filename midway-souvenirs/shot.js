@@ -5,19 +5,13 @@ window.MMShot = (() => {
   const P = {
     maxSide: 2400,   // larger screenshots are scaled down first
     bgTol: 22,       // how far (per channel) a pixel may be from the panel background and still count as background
-    grid: 12,        // icons are compared at grid x grid pixels
+    grid: 16,        // icons are compared at grid x grid pixels
     maskFrac: 0.9,   // compare only inside this share of the circle (the frame darkens the art's edge)
-    perChannel: false, // normalise r, g and b separately
-    artScale: 0.79,  // part of the icon's frame (by width) that holds the souvenir art
     chroma: 28,      // a pixel is "colored" when max(r,g,b) - min(r,g,b) is above this
     colorFrac: 0.1,  // an icon is collected when more than this share of its pixels is colored
-    skipScore: 0.15, // value of calling an icon a souvenir this page doesn't list
-    missScore: -0.1, // cost of a souvenir not appearing in the screenshot
-    orderTrust: 0.42, // gray icons must match this well on average (skipped ones count as 0) to trust the alphabetical walk
-    maxSkip: 0.15,   // ...and at most this share of them may be left unmatched
-    checkOrdered: 0.35, // with the alphabetical walk, matches below this get a "check this" flag
-    minScore: 0.5,   // picture-only matching: weakest match still offered
-    sureScore: 0.65, // picture-only matching: matches below this get a "check this" flag
+    minScore: 0.5,   // weakest match still offered (a few icons are drawn smaller in the game and score about 0.6)
+    sureScore: 0.75, // matches below this get a "check this" flag
+    sureLead: 0.06,  // ...and so do matches that beat the next best souvenir by less than this
   };
 
   const canvas = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
@@ -173,27 +167,46 @@ window.MMShot = (() => {
       else v.push(d[p * 4], d[p * 4 + 1], d[p * 4 + 2]);
     }
     const f = Float32Array.from(v);
-    const groups = P.perChannel && !luma ? [0, 1, 2] : [-1];
-    let total = 0;
-    for (const c of groups) {
-      const pick = i => c < 0 || i % 3 === c;
-      let mean = 0, cnt = 0;
-      for (let i = 0; i < f.length; i++) if (pick(i)) { mean += f[i]; cnt++; }
-      mean /= cnt || 1;
-      let norm = 0;
-      for (let i = 0; i < f.length; i++) if (pick(i)) { f[i] -= mean; norm += f[i] * f[i]; }
-      norm = Math.sqrt(norm) || 1;
-      for (let i = 0; i < f.length; i++) if (pick(i)) f[i] /= norm;
-      total += 1;
-    }
-    for (let i = 0; i < f.length; i++) f[i] /= Math.sqrt(total);
+    let mean = 0, norm = 0;
+    for (const x of f) mean += x / f.length;
+    for (let i = 0; i < f.length; i++) { f[i] -= mean; norm += f[i] * f[i]; }
+    norm = Math.sqrt(norm) || 1;
+    for (let i = 0; i < f.length; i++) f[i] /= norm;
     return f;
   }
   const dot = (a, b) => { let s = 0; for (let i = 0; i < a.length; i++) s += a[i] * b[i]; return s; };
 
-  function iconDescriptor(shot, ic, luma = false) {
-    const side = ic.s * P.artScale;
-    return describe(shot.canvas, ic.x - side / 2, ic.y - side / 2, side, side, luma);
+  // fit says where the art sits in an icon's box: centre offset and width, as shares of the box size.
+  function iconDescriptor(shot, ic, fit, luma = false) {
+    const side = ic.s * fit.scale;
+    return describe(shot.canvas, ic.x + fit.dx * ic.s - side / 2, ic.y + fit.dy * ic.s - side / 2, side, side, luma);
+  }
+
+  // The frame around the art isn't symmetric, so the art is a few pixels off the box's centre, and being off by even
+  // that much ruins the comparison. Find the offset and size at which a sample of the icons matches best.
+  function calibrate(shot, refs) {
+    const step = Math.max(1, shot.icons.length / 20);
+    const sample = [];
+    for (let i = 0; i < shot.icons.length; i += step) sample.push(shot.icons[Math.floor(i)]);
+    let best = { dx: 0, dy: 0, scale: 0.76, mean: -1 };
+    const tryFit = (dx, dy, scale) => {
+      let sum = 0;
+      for (const ic of sample) {
+        const v = iconDescriptor(shot, ic, { dx, dy, scale }, true);
+        let top = -1;
+        for (const r of refs) if (r) top = Math.max(top, dot(v, r.g));
+        sum += top;
+      }
+      if (sum / sample.length > best.mean) best = { dx, dy, scale, mean: sum / sample.length };
+    };
+    for (const scale of [0.68, 0.76, 0.84]) {
+      for (let dx = -2; dx <= 2; dx++) for (let dy = -2; dy <= 2; dy++) tryFit(dx * 0.04, dy * 0.04, scale);
+    }
+    for (const d of [0.02, 0.01]) {
+      const c = best;
+      for (const s of [-2, 0, 2]) for (const x of [-1, 0, 1]) for (const y of [-1, 0, 1]) tryFit(c.dx + x * d, c.dy + y * d, c.scale + s * d);
+    }
+    return best;
   }
 
   function crop(shot, ic, px = 48) {
@@ -206,7 +219,7 @@ window.MMShot = (() => {
   // ---- reference icons ----
   const refCache = new Map();
   async function refDescriptors(souvenirs) {
-    const key = P.grid + ':' + P.maskFrac + ':' + P.perChannel;
+    const key = P.grid + ':' + P.maskFrac;
     if (refCache.has(key)) return refCache.get(key);
     const imgs = await Promise.all(souvenirs.map(s => new Promise(res => {
       const im = new Image();
@@ -224,114 +237,79 @@ window.MMShot = (() => {
   }
 
   // ---- matching ----
-  // The game lists collected souvenirs A to Z, then the rest A to Z. Walk the souvenirs alphabetically and give each
-  // one to the next colored icon, the next gray icon, or neither, so that the pictures agree best overall. Icons left
-  // over are souvenirs the game has and this page doesn't. This also tells apart souvenirs that share one icon.
-  function alignByOrder(cs, gs, K) {
-    const n = cs.length, m = gs.length, W = m + 1, L = (n + 1) * W;
-    const SKIP = P.skipScore, MISS = P.missScore;
-    let prev = new Float32Array(L), cur = new Float32Array(L);
-    const how = new Uint8Array((K + 1) * L);
-    for (let i = 0; i <= n; i++) for (let j = 0; j <= m; j++) {
-      const p = i * W + j;
-      prev[p] = (i + j) * SKIP;
-      how[p] = i ? 4 : j ? 5 : 0;
-    }
-    for (let k = 1; k <= K; k++) {
-      const base = k * L;
-      for (let i = 0; i <= n; i++) {
-        for (let j = 0; j <= m; j++) {
-          const p = i * W + j;
-          let best = prev[p] + MISS, b = 1;
-          if (i) { const v = prev[p - W] + cs[i - 1][k - 1]; if (v > best) { best = v; b = 2; } }
-          if (j) { const v = prev[p - 1] + gs[j - 1][k - 1]; if (v > best) { best = v; b = 3; } }
-          if (i) { const v = cur[p - W] + SKIP; if (v > best) { best = v; b = 4; } }
-          if (j) { const v = cur[p - 1] + SKIP; if (v > best) { best = v; b = 5; } }
-          cur[p] = best;
-          how[base + p] = b;
-        }
-      }
-      [prev, cur] = [cur, prev];
-    }
-    const colorPick = new Array(n).fill(-1), grayPick = new Array(m).fill(-1);
-    let k = K, i = n, j = m;
-    while (k > 0 || i > 0 || j > 0) {
-      const b = how[k * L + i * W + j];
-      if (b === 1) k--;
-      else if (b === 2) { colorPick[i - 1] = k - 1; i--; k--; }
-      else if (b === 3) { grayPick[j - 1] = k - 1; j--; k--; }
-      else if (b === 4) i--;
-      else j--;
-    }
-    return { colorPick, grayPick };
-  }
-
-  // Picture-only fallback: best match for every colored icon, each souvenir used once (strongest pairs first).
-  function matchByPicture(cs, K) {
+  // Best souvenir for every icon by picture, each souvenir used once (strongest pairs first). The game's list is only
+  // roughly alphabetical (Aiushtha's Pendant sits among the I's), so the order can't be used to find matches.
+  function matchByPicture(scores) {
     const pairs = [];
-    cs.forEach((row, i) => row.forEach((sc, k) => { if (sc >= P.minScore) pairs.push([sc, i, k]); }));
+    scores.forEach((row, i) => row.forEach((sc, k) => { if (sc >= P.minScore) pairs.push([sc, i, k]); }));
     pairs.sort((a, b) => b[0] - a[0]);
-    const pick = new Array(cs.length).fill(-1), used = new Set();
+    const pick = new Array(scores.length).fill(-1), used = new Set();
     for (const [, i, k] of pairs) if (pick[i] < 0 && !used.has(k)) { pick[i] = k; used.add(k); }
     return pick;
+  }
+
+  // Two pairs of souvenirs share one picture. Guess which is which from the icons around them: collected and
+  // uncollected souvenirs are each listed in roughly alphabetical order. Returns the icons that stay uncertain.
+  function settleTwins(pick, colored, twins) {
+    const unsure = new Set();
+    const around = i => {
+      const near = [];
+      for (let j = i - 4; j <= i + 4; j++) if (pick[j] >= 0 && colored[j] === colored[i] && twins[pick[j]] < 0) near.push(pick[j]);
+      return median(near);
+    };
+    twins.forEach((b, a) => {
+      if (b < a) return; // no twin, or already handled
+      const i = pick.indexOf(a), j = pick.indexOf(b);
+      if (i >= 0 && j >= 0) {
+        const p = around(i), q = around(j);
+        if (Math.abs(p - b) + Math.abs(q - a) < Math.abs(p - a) + Math.abs(q - b)) { pick[i] = b; pick[j] = a; }
+        if (colored[i] !== colored[j]) unsure.add(i).add(j); // both collected: the result is the same either way
+      } else if (i >= 0 || j >= 0) {
+        const one = i >= 0 ? i : j, p = around(one);
+        pick[one] = Math.abs(p - a) <= Math.abs(p - b) ? a : b;
+        unsure.add(one);
+      }
+    });
+    return unsure;
   }
 
   // ---- whole screenshot ----
   async function read(blob, souvenirs) {
     const src = await createImageBitmap(blob);
     const shot = findIcons(src);
-    if (!shot.icons.length) return { icons: 0, colored: 0, gray: 0, rows: [], unknown: 0, complete: false, mode: 'none', grayMean: 0 };
+    if (!shot.icons.length) return { icons: 0, colored: 0, gray: 0, rows: [], unknown: 0, complete: false };
     const list = [...souvenirs].sort((a, b) => a.name.localeCompare(b.name, 'en'));
-    const refAll = await refDescriptors(souvenirs);
-    const byId = Object.fromEntries(refAll.map(r => [r.id, r]));
+    const byId = Object.fromEntries((await refDescriptors(souvenirs)).map(r => [r.id, r]));
     const refs = list.map(s => byId[s.id]);
-    const colored = [], gray = [];
-    for (const ic of shot.icons) (isColored(shot, ic).colored ? colored : gray).push(ic);
-    const score = (v, key) => refs.map(r => (r ? dot(v, r[key]) : -1));
-    const cs = colored.map(ic => score(iconDescriptor(shot, ic), 'v'));
-    const gs = gray.map(ic => score(iconDescriptor(shot, ic, true), 'g'));
-
-    // Trust the alphabetical walk only when the icons line up with it (a game in another language sorts differently).
-    // With enough gray icons, nearly all of them must find a good match; otherwise the colored icons must match about
-    // as well in alphabetical order as they do on pictures alone.
-    const walkable = (colored.length + 1) * (gray.length + 1) * (list.length + 1) < 2e7; // about 20 MB; the game's grid needs 1
-    const { colorPick, grayPick } = walkable ? alignByOrder(cs, gs, list.length)
-      : { colorPick: colored.map(() => -1), grayPick: gray.map(() => -1) };
-    const picturePick = matchByPicture(cs, list.length);
-    const grayMean = gray.length ? grayPick.reduce((a, k, j) => a + (k < 0 ? 0 : gs[j][k]), 0) / gray.length : 0;
-    const graySkip = gray.length ? grayPick.filter(k => k < 0).length / gray.length : 1;
-    const colorMean = pk => (pk.length ? pk.reduce((a, k, i) => a + (k < 0 ? 0 : cs[i][k]), 0) / pk.length : 0);
-    const ordered = walkable && (gray.length >= 12
-      ? grayMean >= P.orderTrust && graySkip <= P.maxSkip
-      : colored.length > 0 && colorMean(colorPick) >= colorMean(picturePick) - 0.06);
-    const pick = ordered ? colorPick : picturePick;
-    // Souvenirs that share one icon on midwaymadness.org can only be told apart by the alphabetical walk.
+    const fit = calibrate(shot, refs);
+    const colored = shot.icons.map(ic => isColored(shot, ic).colored);
+    // Gray icons are matched too: a souvenir that one of them clearly shows isn't collected.
+    const scores = shot.icons.map((ic, i) => {
+      const v = iconDescriptor(shot, ic, fit, !colored[i]);
+      return refs.map(r => (r ? dot(v, colored[i] ? r.v : r.g) : -1));
+    });
+    const pick = matchByPicture(scores);
     const twins = refs.map((r, k) => refs.findIndex((q, kk) => kk !== k && r && q && dot(r.v, q.v) > 0.98));
-    // With the whole list in view the gray icons back up the colored ones; with part of it, be stricter.
-    const complete = shot.icons.length >= list.length - 4;
-    const checkBelow = ordered && complete ? P.checkOrdered : P.sureScore;
+    const unsure = settleTwins(pick, colored, twins);
 
-    const rows = colored.map((ic, i) => {
+    const rows = [];
+    shot.icons.forEach((ic, i) => {
+      if (!colored[i]) return;
       const k = pick[i];
-      // Other likely souvenirs for this icon: in order mode, those that fit alphabetically between its neighbours.
-      let lo = -1, hi = list.length;
-      if (ordered) {
-        for (let a = i - 1; a >= 0; a--) if (pick[a] >= 0) { lo = pick[a]; break; }
-        for (let a = i + 1; a < pick.length; a++) if (pick[a] >= 0) { hi = pick[a]; break; }
-      }
-      const alts = cs[i].map((sc, kk) => [sc, kk]).filter(([, kk]) => kk !== k && kk > lo && kk < hi)
-        .sort((a, b) => b[0] - a[0]).slice(0, 3).map(([, kk]) => list[kk].id);
-      const sc = k >= 0 ? cs[i][k] : null;
-      const twin = k >= 0 && !ordered && twins[k] >= 0 ? list[twins[k]].id : null;
-      if (twin) { alts.unshift(twin); alts.splice(3); }
-      return { crop: crop(shot, ic), id: k >= 0 ? list[k].id : null, score: sc, check: k < 0 || sc < checkBelow || !!twin, alts: [...new Set(alts)] };
+      const others = scores[i].map((sc, kk) => [sc, kk]).filter(([, kk]) => kk !== k).sort((a, b) => b[0] - a[0]);
+      const rival = others.find(([, kk]) => k < 0 || kk !== twins[k]);
+      const sc = k >= 0 ? scores[i][k] : null;
+      rows.push({
+        crop: crop(shot, ic), id: k >= 0 ? list[k].id : null, score: sc,
+        check: k < 0 || sc < P.sureScore || sc - rival[0] < P.sureLead || unsure.has(i),
+        alts: others.slice(0, 3).map(([, kk]) => list[kk].id),
+      });
     });
     return {
-      icons: shot.icons.length, colored: colored.length, gray: gray.length, rows,
-      unknown: rows.filter(r => !r.id).length, complete,
-      mode: ordered ? 'order' : 'pictures', grayMean,
+      icons: shot.icons.length, colored: rows.length, gray: shot.icons.length - rows.length, rows, fit,
+      unknown: rows.filter(r => !r.id).length, complete: shot.icons.length >= list.length - 4,
     };
   }
 
-  return { P, read, findIcons, isColored, iconDescriptor, refDescriptors, describe, dot, crop, alignByOrder };
+  return { P, read, findIcons, isColored, iconDescriptor, refDescriptors, calibrate, describe, dot, crop };
 })();
