@@ -18,11 +18,13 @@
     set(v) { on = v; if (C) out.gain.setTargetAtTime(v ? .8 : 0, C.currentTime, .04); },
     /* Follows your car, once per picture. P null: silence. */
     drive(P, ice) {
-      if (!C) return; const t = C.currentTime, v = P ? P.v : 0, top = [0, 4.5, 9, 14.5, 21, 45]; let k = 1; while (k < 5 && v > top[k]) k++; const r = clamp((v - top[k - 1]) / (top[k] - top[k - 1]), 0, 1), rpm = v < .3 ? 820 : 1150 + r * 1250 + (P ? P.gas * 260 : 0), f = rpm / 60 * 2;
-      eng.a.frequency.setTargetAtTime(f, t, .07); eng.b.frequency.setTargetAtTime(f / 2, t, .07); eng.f.frequency.setTargetAtTime(170 + (P ? P.gas : 0) * 330 + v * 5, t, .08); eng.g.gain.setTargetAtTime(P ? .05 + P.gas * .06 : 0, t, .09);
+      if (!C) return; const t = C.currentTime, v = P ? Math.abs(P.v) : 0, w = P ? P.rev : 0, run = P && P.on, f = clamp(w, 12, 700) / Math.PI; // four cylinders: two bangs for each turn of the engine
+      eng.a.frequency.setTargetAtTime(f, t, .04); eng.b.frequency.setTargetAtTime(f / 2, t, .04); eng.f.frequency.setTargetAtTime(150 + (P ? P.gas : 0) * 300 + w * .8, t, .06); eng.g.gain.setTargetAtTime(run ? .05 + P.gas * .06 : w > 5 ? .03 : 0, t, run ? .09 : .05);
       road.q.frequency.setTargetAtTime(220 + v * 17, t, .1); road.w.gain.setTargetAtTime(P ? Math.min(.2, v * v * .00028 + v * .0016) * (ice ? .7 : 1) + (P.slip ? .16 : 0) : 0, t, .1);
     },
     tick(up) { tone(up ? 1500 : 1150, 0, .018, .16, 'square'); }, horn() { for (const f of [392, 494]) tone(f, 0, .55, .11, 'square'); }, crash() { hiss(0, .7, .8, 900); tone(90, 0, .3, .5, 'sine', 40); },
+    /* The gearbox: starting the engine, an engine that dies, the lever, a gear that does not go in, the parking brake */
+    starter() { for (let i = 0; i < 6; i++) { tone(118 + i * 5, i * .11, .07, .14, 'sawtooth', 92 + i * 5); hiss(i * .11, .06, .05, 900); } }, stall() { for (let i = 0; i < 3; i++) tone(62 - i * 9, i * .09, .08, .32, 'triangle', 34); }, lever() { hiss(0, .035, .16, 1500, 'bandpass'); tone(210, .012, .03, .1, 'triangle', 120); }, grind() { hiss(0, .32, .22, 2300, 'bandpass'); tone(150, 0, .26, .06, 'sawtooth', 132); }, ratchet(on) { for (let i = 0; i < (on ? 4 : 1); i++) hiss(i * .045, .02, .22, 2600, 'bandpass'); },
     good() { tone(660, 0, .12, .12); tone(990, .1, .2, .12); }, bad() { tone(330, 0, .16, .15, 'triangle'); tone(247, .15, .26, .15, 'triangle'); }, bell() { tone(1050, 0, .22, .07, 'triangle'); }, win() { [523, 659, 784, 1047].forEach((f, i) => tone(f, i * .12, .28, .12)); },
     say(text, cut = true) { if (!voice) return; try { if (cut) speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.voice = voice; u.lang = voice.lang; u.rate = 1.05; speechSynthesis.speak(u); } catch { /* no voice */ } },
     quiet() { try { speechSynthesis.cancel(); } catch { /* no voice */ } this.drive(null); }

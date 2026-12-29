@@ -1,5 +1,6 @@
 /* A small 3D engine on WebGL 2: meshes, light, planar shadows, sky, fog, headlights, snow and the textures for the mirrors.
-   Everything is drawn relative to the eye, so that nothing shakes far from the middle of the map. */
+   Everything is drawn relative to the eye, so that nothing shakes far from the middle of the map.
+   All meshes are built on flat ground. The vertex shader lifts them to where the ground really is. */
 (() => {
   const KS = window.KS, { clamp, rng } = KS;
   const { sin, cos, tan, hypot, max, min, abs, PI, floor, ceil } = Math;
@@ -70,7 +71,12 @@
 precision highp float; precision highp int; precision highp sampler2D;
 uniform vec3 uEye, uSun, uSunC, uAmbT, uAmbB, uFog, uTint, uHP, uHD; uniform float uFogK, uTime, uSnow, uFlat, uNight, uBeam, uDim; uniform vec4 uLamps, uLM;
 `;
-  const VERT = `layout(location=0) in vec3 aPos; layout(location=1) in vec3 aNrm; layout(location=2) in vec4 aCol; layout(location=3) in vec2 aUV; layout(location=4) in uint aMat;
+  /* The only hill on the map. The same sum as KS.high in world.js, so that you see the road that the car drives on. uLift: metres above it, for paint and shadows. */
+  const H = KS.MAP.hill, num = v => v.toFixed(2), HILL = `uniform float uHill, uLift;
+float ramp(float t) { t = clamp(t, 0., 1.); return t < .22 ? t * t / .3432 : t > .78 ? 1. - (1. - t) * (1. - t) / .3432 : (t - .11) / .78; }
+float high(vec2 p) { return uHill < .5 ? 0. : ${num(H.h)} * (1. - ramp((abs(p.y - (${num(H.z)})) - ${num(H.flat)}) / ${num(H.side)})) * (ramp((p.x - ${num(H.x0)}) / ${num(H.up)}) - ramp((p.x - ${num(H.x1)}) / ${num(H.down)})); }
+`;
+  const VERT = HILL + `layout(location=0) in vec3 aPos; layout(location=1) in vec3 aNrm; layout(location=2) in vec4 aCol; layout(location=3) in vec2 aUV; layout(location=4) in uint aMat;
 #ifdef INST
 layout(location=5) in vec4 aI; layout(location=6) in vec4 aT;
 #endif
@@ -89,6 +95,7 @@ void main() {
   vec3 r = (uM * vec4(p, 1.)).xyz; n = mat3(uM) * n;
 #endif
   if (uFlat > 0.) { r.xz -= uSun.xz / uSun.y * (r.y + uEye.y); r.y = -uEye.y; }
+  if (uHill > .5) { vec2 g = r.xz + uEye.xz, a = vec2(.5, 0.), b = a.yx; r.y += high(g) + uLift; n = vec3(n.x - (high(g + a) - high(g - a)) * n.y, n.y, n.z - (high(g + b) - high(g - b)) * n.y); }
   vPos = r + uEye; vN = n; gl_Position = uVP * vec4(r, 1.);
 }`;
   const FRAG = `in vec3 vPos, vN; in vec4 vCol; in vec2 vUV; flat in int vM; out vec4 o;
@@ -159,7 +166,7 @@ void main() {
   c = c * (2.2 * c + .06) / (c * (1.95 * c + .72) + .12); o = vec4(pow(clamp(c, 0., 1.), vec3(1. / 2.2)), 1.);
 }`;
   /* Round lights with a soft edge, always facing you */
-  const DOTV = `layout(location=0) in vec4 aP; layout(location=1) in vec4 aC; uniform mat4 uVP; uniform float uPx; out vec4 vC; void main() { vec3 r = aP.xyz - uEye; gl_Position = uVP * vec4(r, 1.); float d = max(gl_Position.w, .1); gl_PointSize = clamp(aP.w * uPx / d, 1.5, 260.); vC = aC * exp(-pow(d * uFogK, 1.6) * .6); }`;
+  const DOTV = HILL + `layout(location=0) in vec4 aP; layout(location=1) in vec4 aC; uniform mat4 uVP; uniform float uPx; out vec4 vC; void main() { vec3 r = aP.xyz - uEye; r.y += high(aP.xz); gl_Position = uVP * vec4(r, 1.); float d = max(gl_Position.w, .1); gl_PointSize = clamp(aP.w * uPx / d, 1.5, 260.); vC = aC * exp(-pow(d * uFogK, 1.6) * .6); }`;
   const DOTF = `in vec4 vC; out vec4 o; void main() { float d = length(gl_PointCoord * 2. - 1.); if (d > 1.) discard; float a = pow(1. - d, 2.2) * vC.a + smoothstep(.34, .2, d) * vC.a; o = vec4(vC.rgb * a, 0.); }`;
   const FLAKEV = `uniform mat4 uVP; uniform float uPx, uRain; uniform vec3 uMove; out float vA; float h(float n) { return fract(sin(n) * 43758.5453); }
 void main() { float i = float(gl_VertexID); vec3 B = vec3(26., 13., 26.), b = vec3(h(i * 1.13), h(i * 2.71), h(i * 3.37)) * B; vec3 v = vec3(.5 + .6 * h(i), -1.5 - h(i * 5.), .3); vec3 p = mod(b + v * uTime + vec3(sin(uTime + i), 0., cos(uTime * .8 + i)) * .3 - uEye, B) - B * .5; gl_Position = uVP * vec4(p, 1.); float d = max(gl_Position.w, .1); gl_PointSize = clamp(.022 * uPx / d, 1., 14.); vA = smoothstep(13., 6., d) * smoothstep(.8, 2.4, d); }`;
@@ -196,7 +203,7 @@ void main() { float i = float(gl_VertexID); vec3 B = vec3(26., 13., 26.), b = ve
         switch (u[1]) { case gl.FLOAT: gl.uniform1f(u[0], v); break; case gl.FLOAT_VEC2: gl.uniform2fv(u[0], v); break; case gl.FLOAT_VEC3: gl.uniform3fv(u[0], v); break; case gl.FLOAT_VEC4: gl.uniform4fv(u[0], v); break; case gl.FLOAT_MAT4: gl.uniformMatrix4fv(u[0], false, v); break; default: gl.uniform1i(u[0], v); } }
     }
     /* Sends the light, the camera and the textures to a program */
-    begin(k, cam, extra) { this.use(k); this.set(this.env); this.set({ uVP: cam.vp, uInv: cam.inv, uEye: cam.eye, uFlat: 0, uDim: 1, uAtlas: 0, uNoise: 1, uLampMap: 2, uMirror: 3, ...extra }); }
+    begin(k, cam, extra) { this.use(k); this.set(this.env); this.set({ uVP: cam.vp, uInv: cam.inv, uEye: cam.eye, uFlat: 0, uLift: 0, uDim: 1, uAtlas: 0, uNoise: 1, uLampMap: 2, uMirror: 3, ...extra }); }
     bind(unit, t) { const { gl } = this; gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, t); }
     tex(w, h, data, o = {}) {
       const { gl } = this, t = gl.createTexture(); gl.activeTexture(gl.TEXTURE7); gl.bindTexture(gl.TEXTURE_2D, t); const F = o.r8 ? [gl.R8, gl.RED] : [gl.RGBA8, gl.RGBA];

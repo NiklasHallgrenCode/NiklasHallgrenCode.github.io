@@ -1,4 +1,4 @@
-/* Sets the stage: turns a level's list of events into road users that arrive when you do.
+/* Sets the stage: turns a level's list of events into road users that arrive when you do, and does it again if you take another road.
    Also the reference driver (plan), which knows what a careful driver would do right now. The hints and the tests use it. */
 (() => {
   const KS = window.KS, { Path, Car, Walker, norm, clamp, travel, KIND } = KS;
@@ -68,7 +68,7 @@
   /* ---- Building the situations of a level ---- */
   const T = {
     hoger: 'Högerregeln', vajning: 'Väjningsplikt', stopp: 'Stopplikt', huvud: 'Huvudled', signal: 'Trafiksignal', rund: 'Cirkulationsplats', gata: 'Korsning', overgang: 'Övergångsställe', barn: 'Bollen på gatan', buss: 'Bussen vid hållplatsen',
-    tag: 'Plankorsning', alg: 'Vilt på vägen', hinder: 'Möte vid hinder', kurva: 'Kurva', start: 'Start från vägkanten', pafart: 'Påfart', omkorning: 'Omkörning', avfart: 'Avfart', stopstrack: 'Långsamt fordon', morkt: 'Gående utan reflex'
+    tag: 'Plankorsning', alg: 'Vilt på vägen', hinder: 'Möte vid hinder', kurva: 'Kurva', start: 'Start från vägkanten', pafart: 'Påfart', omkorning: 'Omkörning', avfart: 'Avfart', stopstrack: 'Långsamt fordon', morkt: 'Gående utan reflex', ovning: 'Övning'
   };
   const SIT = {
     /* A junction, with whoever the level puts there */
@@ -178,6 +178,19 @@
       x.run = x => { if (e.brake && !x.hit && sim.me.s > s + e.brake) { x.hit = sim.t; } if (x.hit && x.car) x.car.want = sim.t - x.hit < 3.2 ? 1.5 : null; };
       x.reset = x => { x.hit = 0; };
       return x;
+    },
+    /* An exercise on the practice road. do: start, gears, bends, line (stop at it), hill (stop at the line and start again) or brake (as hard as you can) */
+    drill(sim, f, s, e) {
+      const P = sim.me, x = { kind: 'ovning', do: e.do, title: e.title, s, at: s - e.from, from: s - e.from, to: s + e.to, praise: e.do !== 'gears', tip: e.tip, line: e.do === 'line' || e.do === 'hill' ? s : null };
+      x.run = x => {
+        const d = s - P.front, still = abs(P.v) < .1;
+        if (e.do === 'gears') x.praise = x.praise || (sim.stick ? P.gear > 2 && P.clutch < .3 : P.v > 9.5);
+        if (x.line != null && !x.stood) { if (still && d < 5 && d > -.5) x.stood = sim.t; else if (d < -.7) { x.stood = sim.t; sim.fault('ovn-linje'); } }
+        if (e.do !== 'brake' || x.stood) return; if (!x.v && d < 0) { x.v = P.v; x.v0 = P.front; if (P.v < 11.6) sim.fault('ovn-fart', null, `${Math.round(P.v * 3.6)} km/h vid konerna`); }
+        if (x.v && (still || d < -45)) { x.stood = sim.t; x.len = Math.round(P.front - x.v0); x.to = P.front + 2; if (x.v >= 11.6) { if (x.len > 25) sim.fault('ovn-broms', null, still ? `${x.len} meter` : ''); else sim.emit('note', { id: 'bromsat', n: x.len }); } }
+      };
+      x.reset = x => { x.stood = x.v = 0; x.to = s + e.to; if (e.do === 'gears') x.praise = false; };
+      return x;
     }
   };
 
@@ -190,25 +203,43 @@
     x.reset = x => { x.changed = false; };
   }
 
-  /* Reads a level: { route, ev: { node: {...} }, extra: [{ t, edge: [a, b], s, ... }] } */
-  KS.stage = sim => {
-    const { level: L, W, me: P } = sim, R = P.path; sim.goal = R.len - (L.stopShort || 0);
-    const evs = typeof L.ev === 'function' ? L.ev(sim) : L.ev || {}, used = {};
-    for (const m of R.moves) { const id = m.n.id; used[id] = (used[id] || 0) + 1; let e = evs[used[id] > 1 ? id + '#' + used[id] : id]; if (Array.isArray(e)) e = e[(sim.seed - 1) % e.length]; if (e !== null) sim.situations.push(SIT.node(sim, m, e)); }
-    for (let e of L.extra || []) {
-      if (e.any) e = { ...e, ...e.any[(sim.seed - 1) % e.any.length] }; if (e.off === null) continue;
-      const g = W.edgeOf(...e.edge), es = g.dir > 0 ? e.s : g.e.len - e.s, f = e.t === 'narrow' || e.t === 'zebra' || e.t === 'rail' ? g.e.feats.find(f => abs(f.s - es) < 4) : e, s = R.from(g.e, es); if (s != null) sim.situations.push(SIT[e.t](sim, f, s, e));
+  /* The route has changed: forget what was waiting further on. People and cars that are already out there go on with their own business. */
+  function clear(sim, after, was, now) {
+    const cut = was ? was.s0 : after, busy = new Set(); sim.situations = sim.situations.filter(x => x.s < cut || was && x.m === was); sim.rails = sim.rails.filter(r => r.s < cut); sim.traffic = null; sim.nudge = 0;
+    for (const n of Object.values(sim.W.N)) if (n.sig && !(was && was.n === n)) n.sig.hold = false;
+    for (const x of sim.situations) { if (was && x.m === was) { x.m = now; x.to = now.s1 + 1; } for (const c of [...(x.cars || []), ...(x.bikes || [])]) if (c.car) busy.add(c.car); }
+    for (const o of sim.actors) {
+      if (o.along) o.gone = true; else if (o.kind === 'walker' && o.lane && o.lane.p > cut + 5) { o.lane = { p: Infinity, q: Infinity }; o.hold = null; }
+      if (o.kind === 'animal') o.p = -Infinity; if (o.kind !== 'car') continue; if (o.vs && o.vs.a0 > cut) o.vs = null; if (!busy.has(o)) o.want = null; if (Object.hasOwn(o, 'step')) delete o.step;
     }
-    if (L.kerb) sim.situations.push({ kind: 'start', title: T.start, s: P.s, at: P.s - 1, from: P.s - 9, to: P.s + 9, praise: true, run(x) { if (x.go || P.v < .5) return; x.go = true; if (P.blink !== -1) sim.fault('blinkers-start'); if (sim.t - sim.seen.sL > 9) sim.fault('doda-vinkeln-start'); }, reset(x) { x.go = false; }, end() { if (P.blink === -1) { P.blink = 0; P.blinkOff = sim.t; sim.emit('blink', { d: 0 }); } } });
-    if (L.motorway) motorway(sim);
+  }
+
+  /* Reads a level: { route, ev: { node: {...} }, extra: [{ t, edge: [a, b], s, ... }] }.
+     When the route changes it is called again, and sets up everything further on than `after`. was and now: the junction where you left the old route, before and after. */
+  KS.stage = (sim, after = null, was = null, now = null) => {
+    const { level: L, W, me: P } = sim, R = P.path, first = after == null;
+    if (first) {
+      sim.goal = R.len - (L.stopShort || 0); sim.plot = {}; const evs = L.ev || {}, used = {};
+      for (const m of R.moves) { const id = m.n.id; used[id] = (used[id] || 0) + 1; let e = evs[used[id] > 1 ? id + '#' + used[id] : id]; if (Array.isArray(e)) e = e[(sim.seed - 1) % e.length]; sim.plot[m.ni] = e; }
+      sim.extras = (L.extra || []).map(e => e.any ? { ...e, ...e.any[(sim.seed - 1) % e.any.length] } : e).filter(e => e.off !== null).map(e => {
+        const g = W.edgeOf(...e.edge), es = g.dir > 0 ? e.s : g.e.len - e.s, way = R.segs.find(x => x.e === g.e); return { e, es, edge: g.e, dir: way ? way.dir : 0, f: e.t === 'narrow' || e.t === 'zebra' || e.t === 'rail' ? g.e.feats.find(f => abs(f.s - es) < 4) : e };
+      });
+    } else clear(sim, after, was, now);
+    /* What the level has planned for a junction only fits if you come from the same road and leave by the same road as planned */
+    const from = first ? -1 : after, event = m => { const i = R.src ? R.src[m.ni] : m.ni; return i == null || R.ids[m.ni - 1] !== L.route[i - 1] || R.ids[m.ni + 1] !== L.route[i + 1] ? {} : sim.plot[i]; };
+    for (const m of R.moves) if (m.s0 > from) { const e = event(m); if (e !== null) sim.situations.push(SIT.node(sim, m, e)); }
+    for (const x of sim.extras) { const s = R.from(x.edge, x.es, x.dir, from); if (s != null && s > from) sim.situations.push(SIT[x.e.t](sim, x.f, s, x.e)); }
+    if (first && L.kerb) sim.situations.push({ kind: 'start', title: T.start, s: P.s, at: P.s - 1, from: P.s - 9, to: P.s + 9, praise: true, run(x) { if (x.go || P.v < .5) return; x.go = true; if (P.blink !== -1) sim.fault('blinkers-start'); if (sim.t - sim.seen.sL > 9) sim.fault('doda-vinkeln-start'); }, reset(x) { x.go = false; }, end() { if (P.blink === -1) { P.blink = 0; P.blinkOff = sim.t; sim.emit('blink', { d: 0 }); } } });
+    if (L.motorway && R.segs.some(g => g.e.kind === 'mw' && g.s0 > from)) motorway(sim);
     if (L.traffic) ambient(sim, L.traffic);
     if (L.night) sim.lamps = dt => beams(sim, dt);
+    if (!first) { sim.situations.sort((a, b) => a.s - b.s); sim.situations.forEach((x, i) => { x.i = i; }); }
   };
 
   /* Oncoming cars now and then, so that the road is not empty */
   function ambient(sim, rate) {
-    let next = 2; const P = sim.me, ids = P.path.ids;
-    sim.traffic = dt => {
+    let next = 2; const P = sim.me;
+    sim.traffic = dt => { const { ids } = P.path;
       next -= dt; if (next > 0) return; next = (5 + sim.rnd() * 9) / rate;
       const end = P.path.moves.find(m => m.s0 > P.s); if (!end || end.s0 - P.s < 70 || sim.movers.length > 9) return; const g = P.path.segAt(P.s), i = end.ni - 1; if (g.s1 < end.s0 - 1 || g.e.one) return;
       const n = end.n, legs = n.legs.filter(l => l.e !== g.e && !l.one), from = legs.length ? pick(sim, legs) : null; if (!from) return;
@@ -243,9 +274,9 @@
     };
     const kinds = [];
     const situ = (kind, s, at, from, to, o) => { const x = { kind, title: T[kind], s, at, from, to, praise: true, ...o }; kinds.push(x); sim.situations.push(x); };
-    /* Cars in the right lane that reach the slip road at the same time as you, with one good gap */
-    situ('pafart', a, a - 230, a - 100, endA + 40, { start(x) { const t = (a + 150 - P.s) / 21, at = a + 150, v = 26.5; x.cars = [[-1.2, 'car'], [1.4, 'car'], [4.1, 'truck'], [10.6, 'car'], [13, 'van']].map(([d, type]) => put(at - v * (t + d), 1, type === 'truck' ? 25 : v, { type, top: type === 'truck' ? 24.4 : v })); x.v0 = t; put(at - 30 * (t + 6), 2, 30); },
-      run(x) { if (P.s > a + 20) return; const t = max(.5, (a + 150 - P.s) / clamp(P.v, 12, 27)); for (const [i, d] of [-1.2, 1.4, 4.1, 10.6, 13].entries()) { const c = x.cars[i], left = a + 150 - sim.mwOf(c.s); c.want = left > 30 ? clamp(left / (t + d), 21, 29) : null; } }, end(x) { x.cars.forEach(c => { c.want = null; }); } });
+    /* Cars in the right lane that reach the slip road at the same time as you. The best gap is where you end up if you accelerate well. */
+    situ('pafart', a, a - 230, a - 100, endA + 40, { start(x) { const t = (a + 150 - P.s) / 21, at = a + 150, v = 26.5; x.cars = [[-4.4, 'car'], [1.5, 'car'], [4.1, 'truck'], [10.6, 'car'], [13, 'van']].map(([d, type]) => put(at - v * (t + d), 1, type === 'truck' ? 25 : v, { type, top: type === 'truck' ? 24.4 : v })); x.v0 = t; put(at - 30 * (t + 6), 2, 30); },
+      run(x) { if (P.s > a + 20) return; const t = max(.5, (a + 150 - P.s) / clamp(P.v, 12, 27)); for (const [i, d] of [-4.4, 1.5, 4.1, 10.6, 13].entries()) { const c = x.cars[i], left = a + 150 - sim.mwOf(c.s); c.want = left > 30 ? clamp(left / (t + d), 21, 29) : null; } }, end(x) { x.cars.forEach(c => { c.want = null; }); } });
     /* A lorry ahead, and a fast car behind you in the left lane */
     const mid = a + (b - a) * .4; situ('omkorning', mid, endA + 60, endA + 60, startB - 380, { start(x) { x.truck = put(max(P.s + 150, endA + 190), 1, 22.4, { type: 'truck', top: 22.4 }); x.fast = [put(P.s - 260, 2, 33), put(P.s - 330, 2, 32)]; for (const c of x.fast) c.keep = true; },
       run(x) { const gap = sim.mwOf(x.truck.s) - P.s, at = o => o === P ? P.s : sim.mwOf(o.s);
@@ -295,10 +326,11 @@
       }
       if (w.along && w.p > f - 2 && w.p - f < 75) slow(w.p - 12, 11);
       if (w.kind === 'animal' && w.p > f - 1 && w.p - f < 130 && w.s < w.q + 5) stop(w.p - 9, 'vilt', w);
-      if (w.kind === 'ball' && !sim.actors.some(k => k.dash)) stop(P.path.near(w.x, w.z, P.s, P.s + 40, Q).s - 5, 'barn', w);
+      if (w.kind === 'ball' && !sim.actors.some(k => k.dash)) { P.path.near(w.x, w.z, P.s, P.s + 40, Q); if (abs(Q.d) < 5) stop(Q.s - 5, 'barn', w); }
       if (w.vs && w.vs.rule) { const z = w.vs; if (P.rear > z.a1 || w.rear > z.b1 + .3 || z.a0 - f > 60 || f > z.a0 + .2) continue; const u = w.bike ? 5.2 : max(w.v, 6), mine = travel(z.a1 - P.rear, P.v, 1.6, max(P.v, 7)), into = travel(z.a0 - f, P.v, 1.6, max(P.v, 7)), his = max(0, z.b0 - w.front) / u, gone = (z.b1 + .3 - w.rear) / u; if (his < mine + 1.7 && gone > into - 1.2) stop(z.a0 - 1.1, w.bike ? 'cykel' : 'hinder', w); }
     }
     for (const x of sim.situations) if (x.kind === 'buss' && x.on && !x.done && x.t && x.bus && x.bus.off > .5) { const q = P.path.near(x.bus.x, x.bus.z, P.s, P.s + 90, Q).s - x.bus.len / 2; if (P.front < q + 2) stop(q - 6, 'buss', x.bus); }
+    for (const x of sim.situations) if (x.kind === 'ovning' && x.on && !x.done && !x.stood) { if (x.line != null) stop(x.line - .8, 'linje'); else if (x.do === 'brake' && x.v) { r.v = 0; r.stop = { s: f, why: 'broms' }; } }
     for (const x of sim.rails) if (f < x.line + .3) { if (x.flash) stop(x.line - .6, 'tag'); else slow(x.line, 11); }
     const L = sim.ahead || P.leader(110); if (L.who) { const T = ice ? 3.6 : 2.1; r.v = min(r.v, max(0, L.gap < 4 ? (L.v < 1 ? 0 : L.v * .6) : sqrt(L.v * L.v + 2 * brk * .8 * max(0, L.gap - T * L.v - 3.5)) * (L.gap < T * L.v + 3.5 ? clamp(L.gap / (T * L.v + 3.5), .3, 1) : 1))); if (L.gap < 9 && L.v < 1) r.stop = r.stop || { s: f + L.gap, why: 'ko', who: L.who }; }
     if (sim.goal - f < 130) { if (!sim.lanes) stop(sim.goal - 3, 'framme'); else slow(sim.goal, 3); }

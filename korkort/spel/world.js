@@ -102,7 +102,9 @@
       L1: [1500, 190, { main: ['R1', 'L2'], yield: ['L9'], land: 1 }], L9: [1520, 330], L2: [2120, 300, { main: ['L8', 'L3'], stop: ['L1'], land: 1 }], L8: [2130, 100],
       L3: [2090, 760, { main: ['L2', 'L7'], yield: ['R3'], land: 1 }], L7: [2080, 940],
       /* Motorväg, driven westwards */
-      M0: [880, 770, { plain: 1 }], M1: [600, 1043, { plain: 1 }], M2: [-2150, 1041, { plain: 1 }], M3: [-2430, 880, { round: 1 }], M4: [-2560, 880], M5: [-2430, 730]
+      M0: [880, 770, { plain: 1 }], M1: [600, 1043, { plain: 1 }], M2: [-2150, 1041, { plain: 1 }], M3: [-2430, 880, { round: 1 }], M4: [-2560, 880], M5: [-2430, 730],
+      /* Trafikövningsplatsen, on its own far to the north */
+      T0: [20, -900], T1: [1000, -1060]
     },
     /* [from, to, kind, options]. limits: [[metres from the first node, km/h], ...] */
     edges: [
@@ -121,11 +123,20 @@
       ['L8', 'L2', 'land', { name: 'Riksvägen', limit: 90 }], ['L2', 'L3', 'land', { name: 'Riksvägen', via: [[2114, 380], [2070, 530], [2088, 680]], limit: 90 }], ['L3', 'L7', 'land', { name: 'Riksvägen', limit: 90 }],
       ['L3', 'R3', 'land', { name: 'Sjövägen', via: [[2010, 764], [1830, 800], [1620, 742], [1450, 640], [1260, 600], [1060, 566], [925, 560]], limits: [[0, 80], [890, 70], [1110, 50]] }],
       ['R3', 'M0', 'land', { name: 'Ringvägen', limits: [[0, 50], [70, 70]] }], ['M0', 'M1', 'ramp', { start: [878.25, 770], via: [[875, 850], [842, 940], [772, 1008], [690, 1036]] }], ['M1', 'M2', 'mw', {}],
-      ['M2', 'M3', 'ramp', { via: [[-2240, 1036], [-2350, 1010], [-2425, 950], [-2430, 915]], limit: 50 }], ['M3', 'M4', 'gata', {}], ['M3', 'M5', 'gata', {}]
+      ['M2', 'M3', 'ramp', { via: [[-2240, 1036], [-2350, 1010], [-2425, 950], [-2430, 915]], limit: 50 }], ['M3', 'M4', 'gata', {}], ['M3', 'M5', 'gata', {}],
+      ['T0', 'T1', 'land', { name: 'Övningsplatsen', limit: 50, wood: 1, via: [[140, -900], [262, -900], [306, -915], [326, -952], [332, -996], [362, -1040], [425, -1060], [505, -1060], [700, -1060], [860, -1060]] }]
     ],
+    /* The only hill: a ridge that the practice road goes over. It rises h metres between x0 and x0 + up and ends at x1 + down. flat and side: half the width of the top, and of each slope to the side. */
+    hill: { x0: 510, up: 62, x1: 616, down: 76, z: -1060, flat: 15, side: 46, h: 4.4 },
     /* The middle of the motorway in the driving direction. accel and decel: where the extra lane on the right starts and ends */
     motorway: { mid: [[1700, 1066], [880, 1051], [600, 1055], [-100, 1052], [-900, 1078], [-1700, 1046], [-2150, 1053], [-3300, 1070]], median: 2.4, accel: 330, decel: 300 }
   };
+
+  /* From 0 to 1: an even slope with rounded ends. The shader in gl.js does the same sum. */
+  const ramp = t => t <= 0 ? 0 : t >= 1 ? 1 : t < .22 ? t * t / .3432 : t > .78 ? 1 - (1 - t) * (1 - t) / .3432 : (t - .11) / .78;
+  /* Height of the ground at x, z, and how steep it is in the direction h (.08 is 8 %) */
+  const H = MAP.hill, high = (x, z) => { const q = 1 - ramp((abs(z - H.z) - H.flat) / H.side); return q > 0 && x > H.x0 && x < H.x1 + H.down ? H.h * q * (ramp((x - H.x0) / H.up) - ramp((x - H.x1) / H.down)) : 0; };
+  const slope = (x, z, h) => (high(x + cos(h), z + sin(h)) - high(x - cos(h), z - sin(h))) / 2;
 
   /* Turns the map into something to drive on. */
   function build(map) {
@@ -201,15 +212,15 @@
       n.sig = o.signal ? { t: 0, plan: null } : null;
     }
 
-    /* The way through a junction from leg i to leg j: { pts, dir: 'L' 'S' 'R', line: metres from its start to the line where you give way } */
-    function conn(n, i, j) {
-      const key = i * 8 + j; if (n.conn.has(key)) return n.conn.get(key);
+    /* The way through a junction from leg i to leg j: { pts, dir: 'L' 'S' 'R', line: metres from its start to the line where you give way }. lap: whole laps before the way out of a roundabout. */
+    function conn(n, i, j, lap = 0) {
+      const key = lap * 64 + i * 8 + j; if (n.conn.has(key)) return n.conn.get(key);
       const a = n.legs[i], b = n.legs[j], p = legAt(a, a.cut, a.one ? 0 : -a.w / 2), q = legAt(b, b.cut, b.one ? 0 : b.w / 2), h0 = p.h + PI, d = norm(q.h - h0);
       const c = { n, i, j, a, b, dir: abs(d) < .6 ? 'S' : d > 0 ? 'R' : 'L' };
       if (n.kind === 'round') {
         const gap = (x, y) => ((x.ang - y.ang) % TAU + TAU) % TAU || TAU, order = [...n.legs].sort((x, y) => gap(a, x) - gap(a, y)); // legs in the order you reach them
         const first = order[0], before = [...n.legs].sort((x, y) => gap(x, b) - gap(y, b))[0];
-        const a0 = a.ang - min(.7, gap(a, first) / 2 - .05), a1 = b.ang + min(.7, gap(before, b) / 2 - .05), sweep = ((a0 - a1) % TAU + TAU) % TAU, R = n.R;
+        const a0 = a.ang - min(.7, gap(a, first) / 2 - .05), a1 = b.ang + min(.7, gap(before, b) / 2 - .05), sweep = ((a0 - a1) % TAU + TAU) % TAU + lap * TAU, R = n.R;
         const on = t => [n.x + R * cos(t), n.z + R * sin(t)], J0 = on(a0), J1 = on(a0 - sweep);
         const into = bezier(p.x, p.z, h0, 11, ...J0, a0 - PI / 2, 6), arc = Array.from({ length: max(2, ceil(sweep * R / .6)) + 1 }, (_, k, m = max(2, ceil(sweep * R / .6))) => on(a0 - sweep * k / m)), out = bezier(...J1, a0 - sweep - PI / 2, 6, q.x, q.z, q.h, 11);
         c.pts = [...into, ...arc.slice(1), ...out.slice(1)]; c.exit = order.indexOf(b) + 1;
@@ -217,7 +228,7 @@
         while (rad(s) > n.ro + .8) s += .1; c.line = s;
         s = path.S[into.length - 1]; c.in = s; c.arc = path.S[into.length + arc.length - 2];
         /* When to blink right: as soon as the exit before yours is behind you, or on the way in if you take the first one */
-        if (c.exit === 1) c.blink = -40; else { const from = gap(a, before) - (a.ang - a0) + .1; c.blink = c.in + from * R; }
+        if (c.exit === 1 && !lap) c.blink = -40; else { const from = gap(a, before) % TAU - (a.ang - a0) + .1 + lap * TAU; c.blink = c.in + from * R; }
         c.outline = (() => { let e = path.len; while (rad(e) > n.ro + .8) e -= .1; return e; })();
       } else { c.pts = turn(p.x, p.z, h0, q.x, q.z, q.h, c.dir === 'L' ? n.o.signal ? .8 : .66 : 0); c.line = a.cut - a.line; }
       n.conn.set(key, c); return c;
@@ -225,7 +236,27 @@
 
     const edgeOf = (a, b) => { const l = N[a] && N[a].legs.find(l => l.to === b); if (!l) throw Error(`no road ${a}-${b}`); return l; };
 
-    /* Everything a driver meets when following a list of nodes. Lane 0 is the path itself. */
+    /* The ways out of junction n for someone who came in on leg i. Turning back is only possible in a roundabout. */
+    const outs = (n, i) => n.legs.map((_, j) => j).filter(j => !(n.legs[j].one && n.legs[j].dir < 0) && (j !== i || n.kind === 'round'));
+    /* The same way as conn, with the first metres of the road that it leads to. out: where the junction ends. */
+    function way(n, i, j, lap = 0) {
+      const c = conn(n, i, j, lap); if (c.way) return c.way; const b = c.b, pts = [...c.pts]; c.way = {}; const out = new Path(c.pts).len;
+      for (let t = 2; t <= 20; t += 2) { const p = legAt(b, b.cut + t, b.one ? 0 : b.w / 2 - bulge(b.e, b.dir, b.dir > 0 ? b.cut + t : b.e.len - b.cut - t)); pts.push([p.x, p.z]); } c.way = new Path(pts); c.way.out = out; return c.way;
+    }
+    /* You left junction number k of the route on the road to node b instead. The shortest way back to the rest of the route: { ids, src }, or null if the road leads nowhere.
+       src tells which place in the old list each node comes from, null on the detour. */
+    function detour(ids, k, b, longest = 1500) {
+      const leg = [0]; for (let i = k; i < ids.length - 1; i++) leg.push(leg.at(-1) + edgeOf(ids[i], ids[i + 1]).e.len); // metres from junction k along the old route
+      const open = [{ a: ids[k], b, list: [b], d: edgeOf(ids[k], b).e.len }], seen = new Set(); let best = null;
+      while (open.length) {
+        open.sort((p, q) => q.d - p.d); const q = open.pop(), key = q.a + '>' + q.b; if (best && q.d >= best.sum || q.d > longest) break; if (seen.has(key)) continue; seen.add(key);
+        for (let i = k; i < ids.length - 1; i++) if (ids[i] === q.b && (ids[i + 1] !== q.a || N[q.b].kind === 'round')) { const sum = q.d + leg[i - k] * .5; if (!best || sum < best.sum) best = { sum, i, list: q.list }; }
+        for (const l of N[q.b].legs) if (l.to !== q.a && !(l.one && l.dir < 0) && l.e.kind !== 'mw' && l.e.kind !== 'ramp') open.push({ a: q.b, b: l.to, list: [...q.list, l.to], d: q.d + l.e.len + 12 });
+      }
+      return best && { ids: [...ids.slice(0, k + 1), ...best.list, ...ids.slice(best.i + 1)], src: [...ids.slice(0, k + 1).map((_, i) => i), ...best.list.map(() => null), ...ids.slice(best.i + 1).map((_, i) => best.i + 1 + i)] };
+    }
+
+    /* Everything a driver meets when following a list of nodes. Lane 0 is the path itself. laps: { place in the list: whole laps in that roundabout } */
     class Route extends Path {
       constructor(ids, o = {}) {
         const P = [], push = q => { const l = P.at(-1); if (!l || hypot(q[0] - l[0], q[1] - l[1]) > .02) P.push(q); return P.length - 1; }, marks = [];
@@ -235,18 +266,18 @@
           const m = { e, dir: l.dir, es0: t0, es1: t1 };
           for (let k = 0; k <= n; k++) { const t = lerp(t0, t1, k / n), p = legAt(l, t, e.one ? 0 : e.w / 2 - bulge(e, l.dir, l.dir > 0 ? t : e.len - t)), x = push([p.x, p.z]); if (!k) m.i0 = x; m.i1 = x; }
           marks.push(m);
-          if (i < ids.length - 2) { const J = N[ids[i + 1]], c = conn(J, J.legs.indexOf(back), J.legs.indexOf(edgeOf(ids[i + 1], ids[i + 2]))), x = { c, ni: i + 1 }; c.pts.forEach((p, k) => { const y = push(p); if (!k) x.i0 = y; x.i1 = y; }); marks.push(x); }
+          if (i < ids.length - 2) { const J = N[ids[i + 1]], lap = (o.laps || {})[i + 1] || 0, c = conn(J, J.legs.indexOf(back), J.legs.indexOf(edgeOf(ids[i + 1], ids[i + 2])), lap), x = { c, ni: i + 1, lap }; c.pts.forEach((p, k) => { const y = push(p); if (!k) x.i0 = y; x.i1 = y; }); marks.push(x); }
         }
-        super(P); this.ids = ids; this.segs = []; this.moves = []; this.items = []; this.limits = [];
+        super(P); this.ids = ids; this.laps = o.laps || {}; this.src = o.src || null; this.segs = []; this.moves = []; this.items = []; this.limits = [];
         for (const m of marks) {
           const s0 = this.S[m.i0], s1 = this.S[m.i1];
-          if (m.c) { const c = m.c; if (c.n.kind === 'cross' || c.n.kind === 'round') this.moves.push({ c, n: c.n, ni: m.ni, i: c.i, j: c.j, dir: c.dir, s0, s1, line: s0 + c.line, ctrl: c.a.ctrl, round: c.n.kind === 'round', signal: !!c.n.sig, k: this.moves.length }); }
+          if (m.c) { const c = m.c; if (c.n.kind === 'cross' || c.n.kind === 'round') this.moves.push({ c, n: c.n, ni: m.ni, lap: m.lap, i: c.i, j: c.j, dir: c.dir, s0, s1, line: s0 + c.line, ctrl: c.a.ctrl, round: c.n.kind === 'round', signal: !!c.n.sig, k: this.moves.length }); }
           else this.segs.push({ e: m.e, dir: m.dir, es0: m.es0, es1: m.es1, s0, s1 });
         }
         this.collect();
       }
-      /* Route position of a point on edge e (metres from the edge's first node), or null */
-      from(e, es) { for (const g of this.segs) if (g.e === e) { const t = g.dir > 0 ? es : e.len - es; if (t >= g.es0 - 1 && t <= g.es1 + 1) return g.s0 + (t - g.es0) / (g.es1 - g.es0) * (g.s1 - g.s0); } return null; }
+      /* Route position of a point on edge e (metres from the edge's first node), or null. dir: only in that direction. after: only further on than that. */
+      from(e, es, dir = 0, after = -1) { for (const g of this.segs) if (g.e === e && (!dir || g.dir === dir) && g.s1 > after) { const t = g.dir > 0 ? es : e.len - es; if (t >= g.es0 - 1 && t <= g.es1 + 1) return g.s0 + (t - g.es0) / (g.es1 - g.es0) * (g.s1 - g.s0); } return null; }
       segAt(s) { let r = this.segs[0]; for (const g of this.segs) { if (g.s0 > s) break; r = g; } return r; }
       limitAt(s) { let v = this.limits[0].v; for (const l of this.limits) { if (l.s > s) break; v = l.v; } return v; }
       moveAt(s) { return this.moves.find(m => s < m.s1) || null; }
@@ -271,8 +302,8 @@
     }
     const kindOf = (e, k) => e.kind === k;
 
-    /* How far a lane has to move left to get past cars parked at the kerb */
-    function bulge(e, dir, es) { let b = 0; for (const f of e.feats) if (f.t === 'parked' && f.block && f.side === dir) { const a = f.s - f.len / 2, c = f.s + f.len / 2; b = max(b, f.block * min(smooth((es - a + 13) / 11), smooth((c + 13 - es) / 11))); } return b; }
+    /* How far a lane has to move left to get past cars parked at the kerb. block: they stand in the lane. room: they stand half on the pavement, but you still want a metre to an opening door. */
+    function bulge(e, dir, es) { let b = 0; for (const f of e.feats) if (f.t === 'parked' && (f.block || f.room) && f.side === dir) { const a = f.s - f.len / 2, c = f.s + f.len / 2; b = max(b, (f.block || f.room) * min(smooth((es - a + 20) / 17), smooth((c + 20 - es) / 17))); } return b; }
 
     /* Where two paths touch: { a0, a1 } on path A and { b0, b1 } on path B, or null. D is how close is too close. */
     function zone(A, a0, a1, B, b0, b1, D = 2.25, step = .5) {
@@ -295,12 +326,12 @@
       return me.dir === 'L' && you.dir !== 'L' ? 'vanstersvang' : null;
     }
 
-    const W = { N, E, KIND, zebras, signs, mw, conn, zone, yields, legAt, edgeOf, bulge, route: (ids, o) => new Route(ids, o) };
+    const W = { N, E, KIND, zebras, signs, mw, conn, outs, way, detour, zone, yields, legAt, edgeOf, bulge, route: (ids, o) => new Route(ids, o) };
     W.edge = (a, b) => edgeOf(a, b).e;
     /* A crossing in the middle of a street, a bus stop, a railway… s counts from the edge's first node */
     W.feature = (a, b, f) => { const l = edgeOf(a, b), e = l.e; if (l.dir < 0) { f.s = e.len - f.s; if (f.side) f.side = -f.side; } if (f.t === 'zebra') { const p = e.path.at(f.s); f.z = addZebra({ kind: 'zebra', over: !!f.bike, x: p.x, z: p.z, h: p.h, half: e.hw, w: f.w || 3.4, edge: e, es: f.s }); } e.feats.push(f); return f; };
     return W;
   }
 
-  Object.assign(KS, { Path, KIND, MAP, build, spline, bezier, norm, clamp, lerp, smooth, rng });
+  Object.assign(KS, { Path, KIND, MAP, build, high, slope, spline, bezier, norm, clamp, lerp, smooth, rng });
 })();

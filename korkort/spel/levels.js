@@ -7,8 +7,11 @@
     const f = W.feature;
     f('S1', 'S2', { t: 'zebra', s: 118 }); f('S5', 'R1', { t: 'zebra', s: 112 }); f('C31', 'C41', { t: 'zebra', s: 82 }); f('C53', 'S5', { t: 'zebra', s: 62, bike: true, w: 3 }); f('R1', 'R3', { t: 'zebra', s: 118, bike: true, w: 3 });
     f('S5', 'R1', { t: 'busstop', s: 62, side: 1 }); f('S2', 'S1', { t: 'busstop', s: 60, side: 1 });
-    f('V31', 'V32', { t: 'parked', s: 48, side: 1, len: 22, n: 3, off: .55, gap: true }); f('V22', 'V32', { t: 'parked', s: 64, side: 1, len: 13, n: 2, block: 1.95 }); f('V12', 'V22', { t: 'parked', s: 66, side: -1, len: 12, n: 2, off: .55 });
-    f('V13', 'S1', { t: 'parked', s: 58, side: 1, len: 13, n: 2, block: 1.95 }); f('C41', 'S4', { t: 'parked', s: 60, side: 1, len: 24, n: 4, off: .5, bay: true }); f('S3', 'C33', { t: 'parked', s: 62, side: 1, len: 24, n: 4, off: .5, bay: true });
+    f('V31', 'V32', { t: 'parked', s: 48, side: 1, len: 22, n: 3, off: .55, gap: true, room: .65 }); f('V22', 'V32', { t: 'parked', s: 64, side: 1, len: 13, n: 2, block: 2.35 }); f('V12', 'V22', { t: 'parked', s: 66, side: -1, len: 12, n: 2, off: .55, room: .65 });
+    f('V13', 'S1', { t: 'parked', s: 58, side: 1, len: 13, n: 2, block: 2.35 }); f('C41', 'S4', { t: 'parked', s: 60, side: 1, len: 24, n: 4, off: .5, bay: true }); f('S3', 'C33', { t: 'parked', s: 62, side: 1, len: 24, n: 4, off: .5, bay: true });
+    /* The practice road: lines to stop at, cones where you brake, and signs before the bends and the hill */
+    for (const s of [212, 618]) f('T0', 'T1', { t: 'line', s }); f('T0', 'T1', { t: 'cones', s: 882 });
+    for (const [s, ...list] of [[34, ['C31-50', .95]], [212, ['#Stanna här', 2.6]], [228, ['A2', 1.05]], [545, ['A4', 1.05]], [618, ['#Stanna här', 2.6]], [660, ['A3', 1.05]], [882, ['#Bromsa här', 2.6]]]) f('T0', 'T1', { t: 'sign', s, list });
     f('L1', 'L2', { t: 'rail', s: 262, h: Math.PI / 2 + .02 });
     /* Where the parked cars stand. The gap is where the child runs out. */
     W.props = []; let body = 0; for (const e of W.E) for (const p of e.feats) if (p.t === 'parked') {
@@ -72,6 +75,13 @@
     'kantsten': { t: 'Du körde på kantstenen', w: 'Håll ungefär en meter till kanten, och mer om någon går eller cyklar där.', l: 'r-lanes' },
     'fel-sida': { hard: 1, t: 'Du körde på fel sida av vägen', w: 'I Sverige kör du till höger. Håll dig till höger om mittlinjen, också i svängar.', l: 'r-lanes' },
     'av-vagen': { hard: 1, t: 'Du körde av vägen', w: 'Sänk hastigheten innan du behöver styra mycket. I låg fart hinner du rätta till.', l: 's-country' },
+    'enkelriktat': { hard: 1, t: 'Du svängde in mot körriktningen', w: 'Vägen är enkelriktad, så här möter du de andra bilarna. Titta efter märket Förbud mot infart med fordon innan du svänger in någonstans.', l: 'r-signs' },
+    'motorstopp': { t: 'Du fick motorstopp flera gånger', w: 'Ett enstaka motorstopp gör inget. Trampa ner kopplingen innan bilen stannar, och låt den komma upp långsamt genom dragläget när du startar.', l: 'c-gears' },
+    'rullar-bakat': { t: 'Du rullade bakåt i backen', w: 'Någon kan stå tätt bakom dig. Håll kvar bilen med fotbromsen eller parkeringsbromsen tills du känner att motorn drar.', l: 'c-gears' },
+    'hogt-varv': { t: 'Du körde länge på för låg växel', w: 'Växla upp redan vid 2 000–2 500 varv per minut. Då drar motorn mindre bränsle och låter mindre. Sparsam körning bedöms på körprovet.', l: 'c-gears' },
+    'ovn-linje': { t: 'Du stannade inte vid linjen', w: 'Titta på linjen i god tid och bromsa mjukt, så att fronten hamnar strax före den.', l: 's-stop' },
+    'ovn-fart': { t: 'Du hade för låg fart när du började bromsa', w: 'På körprovet gör du en effektiv bromsning från minst 50 km/h. Kom upp i fart i god tid före konerna.', l: 'c-brakes' },
+    'ovn-broms': { t: 'Du bromsade inte tillräckligt hårt', w: 'Trampa hårt på bromsen direkt och håll den nere tills bilen står stilla. ABS gör att du ändå kan styra.', l: 'c-brakes' },
     'gaende-morker': { t: 'Du körde för fort förbi någon i mörkret', w: 'I halvljus ser du en person i mörka kläder först på 20–30 meters håll. Kör så att du kan stanna på den sträcka som ljuset når.', l: 's-dark' },
     'blanda': { t: 'Du bländade någon', w: 'Byt till halvljus innan du bländar en mötande eller någon som du kör nära bakom.', l: 's-dark' },
     'helljus-upplyst': { t: 'Du hade helljus på en upplyst väg', w: 'På väl upplysta vägar kör du med halvljus.', l: 'r-lamps' },
@@ -81,6 +91,11 @@
   /* The levels. route: the nodes you drive through. ev: who you meet at each junction, as [from, to] seen from the map. off: seconds before (-) or after you. */
   const car = (from, to, off = 0, o = {}) => ({ from, to, off, ...o }), wait = (from, to, off = -.8, o = {}) => ({ from, to, off, wait: true, ...o });
   KS.LEVELS = [
+    { id: 'bilen', title: 'Lära känna bilen', about: 'En övningsplats utan annan trafik. Starta, styr, stanna vid en linje, starta i en uppförsbacke och bromsa hårt.', learn: ['Titta långt fram, dit du vill att bilen ska', 'Bromsa före kurvan, medan vägen är rak', 'Rulla inte bakåt när du startar i en backe'],
+      stick: ['Trampa ner kopplingen innan du växlar och innan bilen stannar', 'Släpp upp kopplingen långsamt genom dragläget när du startar', 'Växla upp redan vid 2 000–2 500 varv per minut'],
+      route: ['T0', 'T1'], start: 14, stopShort: 56, teach: true, drill: true,
+      extra: [{ t: 'drill', do: 'start', title: 'Starta', edge: ['T0', 'T1'], s: 15, from: 2, to: 27 }, { t: 'drill', do: 'gears', title: 'Kom upp i fart', edge: ['T0', 'T1'], s: 100, from: 56, to: 42 }, { t: 'drill', do: 'line', title: 'Stanna vid linjen', edge: ['T0', 'T1'], s: 212, from: 68, to: 9 }, { t: 'drill', do: 'bends', title: 'Kurvor', edge: ['T0', 'T1'], s: 300, from: 78, to: 188 },
+        { t: 'drill', do: 'hill', title: 'Start i uppförsbacke', edge: ['T0', 'T1'], s: 618, from: 128, to: 26 }, { t: 'drill', do: 'brake', title: 'Effektiv bromsning', edge: ['T0', 'T1'], s: 882, from: 116, to: 60 }] },
     { id: 'lugna', title: 'Lugna gator', about: 'Högerregeln, start från vägkanten och ett bostadsområde där det kan hända saker.', learn: ['Väj för fordon från höger när det inte finns några märken', 'Titta åt höger före varje korsning', 'Var beredd på barn mellan parkerade bilar'],
       route: ['W1', 'V12', 'V22', 'V21', 'V31', 'V32', 'V33', 'V23', 'V13'], start: 12, kerb: true, stopShort: 30, teach: true,
       ev: { V12: { cars: [car('V13', 'V11', .2)] }, V22: { cars: [car('V32', 'V12', .4)] }, V21: { cars: [wait('V11', 'V31')] }, V31: {}, V32: { cars: [car('V22', 'V31', .2)] }, V33: {}, V23: { cars: [car('V22', 'V33', .1)] } },

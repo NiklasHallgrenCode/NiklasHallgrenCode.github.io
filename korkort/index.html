@@ -443,7 +443,7 @@ legend { font-size: 14px; font-weight: 600; color: var(--ink-2); padding: 0; mar
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   /* a number stays on the same line as its unit, and so do the thousands and the month */
   const UNIT = /(\d) (?=\d{3}(?!\d)|(?:km|m|cm|mm|kg|ton|kr|kW|mg|liter|dygn|år|procent|promille|grader|min|januari|februari|mars|april|maj|juni|juli|augusti|september|oktober|november|december)(?![\wåäö]))/g;
-  const md = s => esc(s).replace(UNIT, '$1\u00a0').replace(/kl\. (?=\d)/g, 'kl.\u00a0').replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/\[(.+?)\]\((#[^)]+)\)/g, '<a href="$2">$1</a>');
+  const md = s => esc(s).replace(UNIT, '$1\u00a0').replace(/kl\. (?=\d)/g, 'kl.\u00a0').replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/\[(.+?)\]\((#[^)]+|spel\/)\)/g, '<a href="$2">$1</a>');
   const strip = s => String(s).replace(/\[(.+?)\]\([^)]+\)/g, '$1').replace(/\*/g, '');
   const some = (n, one, many = one) => `${n} ${n === 1 ? one : many}`;
   const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -788,7 +788,7 @@ legend { font-size: 14px; font-weight: 600; color: var(--ink-2); padding: 0; mar
     const { due, fresh } = cardPlan(), miss = missed().length, scenes = K.QUESTIONS.filter(q => q.sc).length, running = S.mock && !S.mock.res;
     return `<div class="head"><h1 tabindex="-1">Öva</h1><p class="lede">Tio minuter om dagen ger mer än en kväll i veckan. Börja med korten och ta sedan några frågor.</p></div>
       <div class="hub">
-        <section class="panel wide"><h2>Körspelet</h2><p>Sätt dig bakom ratten. Nio banor, från lugna gator till motorväg, mörker och en uppkörning, där de andra i trafiken följer reglerna. Gör du fel ser du varför.</p>${played() ? `<p class="small">${played()} av 9 banor klara.</p>` : ''}<div><a class="btn primary" href="spel/">Kör</a></div></section>
+        <section class="panel wide"><h2>Körspelet</h2><p>Sätt dig bakom ratten, med manuell växellåda eller automat. Tio banor, från en övningsplats till motorväg, mörker och en uppkörning, där de andra i trafiken följer reglerna. Gör du fel ser du varför.</p>${played() ? `<p class="small">${played()} av 10 banor klara.</p>` : ''}<div><a class="btn primary" href="spel/">Kör</a></div></section>
         <div class="stack"><section class="panel"><h2>Dagens kort</h2><p><span class="count">${due.length + fresh.length}</span> ${due.length && fresh.length ? `kort: ${cardsText(due.length, fresh.length)}` : due.length ? 'kort att repetera' : fresh.length ? (fresh.length === 1 ? 'nytt kort' : 'nya kort') : 'kort. Allt är klart för i dag'}</p>
           <p class="small">Det du kan kommer tillbaka allt mer sällan, och det du missar kommer tillbaka direkt.</p>
           <div class="row" role="group" aria-label="Typer av kort">${Object.entries(DECKS).map(([k, d]) => `<button type="button" class="pick" data-act="deck" data-d="${k}" data-key="dk-${k}" aria-pressed="${deckOn(k)}">${d.sv}</button>`).join('')}</div>
@@ -869,7 +869,7 @@ legend { font-size: 14px; font-weight: 600; color: var(--ink-2); padding: 0; mar
     const firstOpen = R.STAGES.find(st => st.skills.some(([id]) => (S.skills[id] || 0) < 3));
     return `<div class="head"><h1 tabindex="-1">Övningskörning</h1><p class="lede">${SKILLS.length} moment i ${R.STAGES.length} etapper, från en tom parkeringsplats till ett genrep inför körprovet. Ta dem i ordning, men gå tillbaka när något känns osäkert.</p></div>${subnav('#drive')}
       <div class="drive"><div class="stack">${R.STAGES.map((st, i) => { const k = st.skills.filter(([id]) => S.skills[id] === 3).length; return `<section class="panel"><div class="row between"><h2>${i + 1}. ${esc(st.sv)}</h2><span class="small num">${k} av ${st.skills.length} på egen hand</span></div><p>${md(st.where)}</p>${bar(k, st.skills.length)}<div class="skills">${SKILLS.filter(s => s.st === st).map(skillHtml).join('')}</div></section>`; }).join('')}</div>
-        <div class="stack">${logPanel()}<section class="panel"><h2>Öva i körspelet</h2><p>Träna väjning, blick och blinkers i lugn och ro innan du gör det på riktigt.</p><div><a class="btn" href="spel/">Öppna körspelet</a></div></section><section class="panel"><h2>Till din handledare</h2><ul class="plain">${R.SUPERVISOR.map(x => `<li>${md(x)}</li>`).join('')}</ul></section></div></div>`;
+        <div class="stack">${logPanel()}<section class="panel"><h2>Öva i körspelet</h2><p>Träna koppling, växling, väjning, blick och blinkers i lugn och ro innan du gör det på riktigt.</p><div><a class="btn" href="spel/">Öppna körspelet</a></div></section><section class="panel"><h2>Till din handledare</h2><ul class="plain">${R.SUPERVISOR.map(x => `<li>${md(x)}</li>`).join('')}</ul></section></div></div>`;
   }
   function testDay() {
     const T = R.TESTDAY, list = (h, x) => `<section class="panel"><h2>${h}</h2><ul class="cl">${x.map(([id, t]) => `<li><label><input type="checkbox" data-check="${id}"${S.checks[id] ? ' checked' : ''}><span>${esc(t)}</span></label></li>`).join('')}</ul></section>`;

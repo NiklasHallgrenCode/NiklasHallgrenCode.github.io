@@ -6,7 +6,7 @@
   const AREAS = [
     { id: 'rules', sv: 'Trafikregler', blurb: 'Vem som ska väja, hur fort du får köra och var du får stanna.' },
     { id: 'safety', sv: 'Trafiksäkerhet', blurb: 'Hastighet, avstånd, mörker och halka, och vad du gör när något går fel.' },
-    { id: 'car', sv: 'Fordonskännedom och manövrering', blurb: 'Kontroller, däck, varningslampor, last, försäkring och besiktning.' },
+    { id: 'car', sv: 'Fordonskännedom och manövrering', blurb: 'Kontroller, koppling och växlar, däck, varningslampor, last, försäkring och besiktning.' },
     { id: 'env', sv: 'Miljö', blurb: 'Vad bilen släpper ut och hur du kör sparsamt.' },
     { id: 'you', sv: 'Personliga förutsättningar', blurb: 'Alkohol, trötthet, uppmärksamhet, attityd och vad som händer om du bryter mot reglerna.' }
   ];
@@ -604,6 +604,36 @@
         ['däcktryck', 'Lufttrycket i däcket. Mäts när däcket är kallt.'],
         ['dubbdäck', 'Vinterdäck med dubbar av metall. Tillåtna 1 oktober–15 april, och annars vid vinterväglag.'],
         ['hjulinställning', 'Vinklarna som hjulen står i. Är de fel slits däcken ojämnt och bilen kan dra snett.']] },
+
+    { id: 'c-gears', area: 'car', sv: 'Växellåda och koppling',
+      core: 'Hitta dragläget, så kan du starta, krypköra och växla mjukt.',
+      body: [
+        ['p', 'En bensin- eller dieselmotor måste snurra hela tiden, även när bilen står stilla. Därför finns **kopplingen**. Med pedalen nedtrampad är motorn skild från hjulen. Med pedalen uppe sitter de ihop.'],
+        ['h', 'Starta'],
+        ['ol', ['Trampa ner kopplingen helt och lägg i ettans växel.', 'Titta i speglarna och över axeln.', 'Släpp upp kopplingen långsamt till **dragläget**. Varvtalet sjunker lite och bilen vill i väg.', 'Håll foten stilla där och ge lite gas.', 'Släpp upp resten av kopplingen när bilen rullar.']],
+        ['p', 'Öva dragläget utan gas: på plan mark kan du släppa upp kopplingen så långsamt att bilen börjar rulla av sig själv. Prova gärna i [körspelet](spel/) först.'],
+        ['h', 'Motorstopp'],
+        ['p', 'Motorn stannar om du släpper upp kopplingen för fort, eller om du bromsar till stopp utan att trampa ner den. Håll bilen stilla med bromsen, trampa ner kopplingen och starta igen. Många nyare bilar startar själva när du trampar ner kopplingen.'],
+        ['p', 'Ett enstaka motorstopp på körprovet gör dig inte underkänd, så länge det inte blir farligt.'],
+        ['h', 'Vilken växel?'],
+        ['table', { head: ['Växel', 'Passar ungefär'], rows: [['1', 'Start och krypkörning'], ['2', '15–30 km/h'], ['3', '30–45 km/h'], ['4', '45–60 km/h'], ['5', 'Över 60 km/h']] }],
+        ['ul', ['**Växla upp** tidigt, vid ungefär 2 000–2 500 varv per minut. Då drar motorn mindre bränsle. Det är en tumregel, för alla bilar är olika.', '**Växla ner** när du har bromsat ner till den fart du ska ha. Du får hoppa över växlar, till exempel från fyran till tvåan före en korsning.', '**För hög växel:** motorn skakar och orkar inte dra.', '**För låg växel:** motorn låter högt och drar mycket bränsle.', 'Ha inte foten på kopplingen när du inte växlar. Då slits den.']],
+        ['tip', 'Bromsa först, växla sedan. Då räcker det ofta med en enda växling.'],
+        ['trap', 'Rulla inte med kopplingen nedtrampad eller i friläge. Då kan du inte motorbromsa, och du kan inte gasa direkt om du behöver komma undan.'],
+        ['h', 'Start i lutning'],
+        ['ol', ['Håll bilen stilla med fotbromsen eller parkeringsbromsen.', 'Släpp upp kopplingen till dragläget och ge lite mer gas än på plan mark.', 'Lossa bromsen först när du känner att motorn drar. Då rullar du inte bakåt.']],
+        ['p', 'Många bilar har en starthjälp som håller kvar bromsen någon sekund i backar. Lär dig ändå att starta utan den.'],
+        ['h', 'Automat'],
+        ['ul', ['**P** är parkering, **R** back, **N** friläge och **D** fram.', 'Höger fot sköter både gas och broms. Vänster fot vilar.', 'Håll foten på bromsen när du lägger i D eller R. Många automater börjar krypa så fort du släpper den.', 'Elbilar har ingen kopplingspedal och räknas därför som automatväxlade.']],
+        ['key', 'Gör du körprovet i en automatväxlad bil får du **villkor 78** på körkortet. Då får du bara köra automat. Vill du köra manuellt senare måste du göra ett nytt körprov.']
+      ],
+      words: [
+        ['koppling', 'Skiljer motorn från hjulen när du trampar ner kopplingspedalen, så att du kan växla och stå stilla med motorn i gång.'],
+        ['dragläge', 'Läget där kopplingen börjar ta och motorn börjar dra bilen.'],
+        ['motorstopp', 'När motorn stannar utan att du har stängt av den, till exempel för att du släppte upp kopplingen för fort.'],
+        ['varvtal', 'Hur fort motorn snurrar, i varv per minut. Visas på varvräknaren.'],
+        ['friläge', 'Ingen växel ligger i, så motorn kan inte driva hjulen. Heter N i en automat.'],
+        ['villkor 78', 'Villkor på körkortet som betyder att du bara får köra automatväxlade bilar.']] },
 
     { id: 'c-brakes', area: 'car', sv: 'Bromsar, styrning och förarstöd',
       core: 'Förarstöden hjälper en försiktig förare. De kan inte trolla bort fysiken.',
