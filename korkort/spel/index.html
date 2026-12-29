@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="darkreader-lock">
+<meta name="theme-color" content="#0d1114">
+<title>Körspelet – Din väg till körkort</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect x='18' y='18' width='64' height='64' rx='8' transform='rotate(45 50 50)' fill='%23ffd500' stroke='%23fff' stroke-width='9'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@700;800&family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&display=swap">
+<style>
+/* The road fills the screen. While you drive: directions top left, tips bottom left, instruments bottom right. On an upright phone the road is on top and the controls below. */
+:root {
+  --bg: #eef1f3; --surface: #fcfdfd; --surface-2: #e4e9ec; --ink: #12181d; --ink-2: #424d57; --muted: #5b6771; --line: #d0d8dd; --line-2: #76838e; --accent: #005b99; --accent-soft: #dcebf7; --done: #00784f; --done-soft: #d9efe4; --bad: #c01f2b; --bad-soft: #fae0e0; --hint: #fdf0b8; --star: #b07800;
+  --sign: #0063a6; --yellow: #ffd500; --glass: rgba(13, 17, 20, .84); --f-head: "Overpass", "Segoe UI", system-ui, sans-serif; --f-body: "Source Sans 3", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --l: max(14px, env(safe-area-inset-left)); --r: max(14px, env(safe-area-inset-right)); --t: max(14px, env(safe-area-inset-top)); --b: max(14px, env(safe-area-inset-bottom)); color-scheme: light;
+}
+@media (prefers-color-scheme: dark) { :root { --bg: #0d1114; --surface: #151a1f; --surface-2: #1f262c; --ink: #e8edf0; --ink-2: #b4bfc8; --muted: #8f9ba5; --line: #2b343c; --line-2: #62707c; --accent: #74bbf3; --accent-soft: #12304a; --done: #56c596; --done-soft: #12382a; --bad: #ff8a8f; --bad-soft: #43191c; --hint: #3a3212; --star: #ffd500; color-scheme: dark; } }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body { font: 400 17px/1.45 var(--f-body); color: var(--ink); background: #0d1114; overflow: hidden; -webkit-text-size-adjust: 100%; }
+h1, h2, h3, .btn, .num { font-family: var(--f-head); font-weight: 800; line-height: 1.15; margin: 0; text-wrap: balance; }
+h1 { font-size: clamp(30px, 4.4vw, 44px); letter-spacing: -.01em; } h2 { font-size: 21px; } h3 { font-size: 17px; } p, ul, ol { margin: 0; } a { color: var(--accent); } [hidden] { display: none !important; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+#road { position: fixed; inset: 0; width: 100%; height: 100%; display: block; background: #9fb9cf; touch-action: none; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 8px 18px 6px; border: 1px solid var(--line-2); border-radius: 7px; background: var(--surface); color: var(--ink); font-size: 16px; font-weight: 700; text-decoration: none; cursor: pointer; }
+.btn:hover { background: var(--surface-2); } .btn.primary { background: var(--sign); border-color: var(--sign); color: #fff; } .btn.primary:hover { background: #00508a; } .btn:disabled { opacity: .55; cursor: default; }
+.row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; } .stack { display: grid; gap: 14px; } .small { font-size: 15px; color: var(--ink-2); } .muted { color: var(--muted); }
+kbd { display: inline-block; min-width: 1.75em; padding: 1px 6px 0; border: 1px solid var(--line-2); border-bottom-width: 2px; border-radius: 5px; background: var(--surface); color: var(--ink); font: 700 .86em/1.5 var(--f-head); text-align: center; }
+
+/* Screens over the road */
+.screen { position: fixed; inset: 0; overflow: auto; display: grid; place-items: center; padding: calc(var(--t) + 10px) calc(var(--r) + 4px) calc(var(--b) + 10px) calc(var(--l) + 4px); background: rgba(9, 13, 17, .55); }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px; }
+.sheet { width: min(620px, 100%); padding: 24px; display: grid; gap: 16px; }
+#menu { display: block; place-items: normal; background: linear-gradient(90deg, rgba(9, 13, 17, .72), rgba(9, 13, 17, .42)); }
+#menu .in { max-width: 1120px; margin: 0 auto; display: grid; gap: 20px; } #menu header { color: #fff; display: grid; gap: 8px; } #menu header p { max-width: 56ch; } #menu header a { color: #bfe0fb; justify-self: start; }
+.levels { list-style: none; padding: 0; display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); }
+.level { width: 100%; height: 100%; text-align: left; font: inherit; color: inherit; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; align-content: start; cursor: pointer; } .level:hover { border-color: var(--accent); background: var(--surface); box-shadow: 0 0 0 1px var(--accent); }
+.level .nr { grid-row: span 3; width: 36px; height: 36px; display: grid; place-items: center; padding-top: 3px; border-radius: 6px; background: var(--sign); color: #fff; font: 800 19px/1 var(--f-head); } .level.exam .nr { background: var(--yellow); color: #101214; } .level p { font-size: 15.5px; color: var(--ink-2); line-height: 1.38; }
+.stars { color: var(--star); font-size: 18px; letter-spacing: 2px; line-height: 1.2; } .stars i { font-style: normal; opacity: .32; } .stars small { color: var(--muted); font-size: 14.5px; letter-spacing: 0; }
+.two { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr)); } .panel > h2 + * { margin-top: 10px; }
+.keys { display: grid; grid-template-columns: auto 1fr; gap: 7px 14px; font-size: 16px; } .keys dt { white-space: nowrap; } .keys dd { margin: 0; color: var(--ink-2); }
+.learn { padding-left: 20px; display: grid; gap: 5px; } .set { display: grid; gap: 4px; } .set label { display: flex; gap: 10px; align-items: flex-start; padding: 6px 0; cursor: pointer; } .set input { width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--sign); flex: none; } .set span span { display: block; font-size: 15px; color: var(--muted); line-height: 1.35; }
+
+/* What went wrong */
+#fault { place-items: end; background: linear-gradient(0deg, rgba(9, 13, 17, .5), transparent 60%); } #fault .sheet { width: min(470px, 100%); gap: 12px; border-top: 5px solid var(--bad); } #fault h2 { font-size: 24px; } .legend { display: flex; gap: 16px; font-size: 15px; color: var(--ink-2); } .legend i { display: inline-block; width: 22px; height: 7px; border-radius: 4px; margin-right: 7px; vertical-align: 2px; }
+.list { list-style: none; padding: 0; display: grid; } .list li { padding: 11px 0; border-top: 1px solid var(--line); display: grid; gap: 2px; } .list li:first-child { border-top: 0; } .tag { display: inline-block; padding: 2px 8px 0; border-radius: 5px; font: 700 14px/1.5 var(--f-head); background: var(--hint); } .tag.hard { background: var(--bad-soft); color: var(--bad); } .verdict { font: 800 30px/1.1 var(--f-head); } .verdict.no { color: var(--bad); } .verdict.yes { color: var(--done); }
+
+/* While you drive */
+#hud { position: fixed; inset: 0; pointer-events: none; color: #fff; } #hud button { pointer-events: auto; }
+#way { position: absolute; top: 0; left: 0; right: 0; height: 4px; background: rgba(0, 0, 0, .3); } #way i { display: block; height: 100%; width: 0; background: var(--yellow); }
+#top { position: absolute; top: var(--t); left: var(--l); display: grid; gap: 8px; justify-items: start; width: min(340px, 44vw); }
+#nav { display: flex; align-items: center; gap: 12px; padding: 8px 16px 8px 10px; background: var(--sign); border-radius: 8px; box-shadow: inset 0 0 0 2px #fff, 0 2px 8px rgba(0, 0, 0, .35); margin: 1px; } #nav svg { width: 46px; height: 46px; flex: none; } #nav b { font: 800 19px/1.15 var(--f-head); display: block; } #nav span { font-size: 16px; }
+#pause { position: absolute; top: var(--t); right: var(--r); width: 46px; height: 46px; border-radius: 8px; border: 1px solid rgba(255, 255, 255, .35); background: var(--glass); color: #fff; font: 800 17px/1 var(--f-head); cursor: pointer; }
+.toast { background: var(--glass); border-radius: 8px; padding: 10px 14px; border-left: 5px solid #8f9ba5; line-height: 1.35; font-size: 16px; animation: in .18s ease-out; } .toast b { display: block; font: 800 17px/1.25 var(--f-head); } .toast.bad { border-color: #ff7a80; } .toast.good { border-color: #56c596; } @keyframes in { from { transform: translateY(-8px); opacity: 0; } }
+#tip { position: absolute; left: var(--l); bottom: var(--b); width: min(400px, 31vw); background: var(--glass); border-radius: 8px; padding: 12px 14px; font-size: 16.5px; line-height: 1.38; } #tip b { font: 800 16px/1.3 var(--f-head); color: var(--yellow); display: block; margin-bottom: 2px; }
+#todo { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 9px; } #todo:empty { display: none; } #todo span { display: inline-flex; align-items: center; gap: 7px; padding: 4px 10px 4px 6px; border-radius: 6px; background: rgba(255, 255, 255, .13); font-size: 15.5px; line-height: 1.3; } #todo span.ok { background: #0c5b3f; } #todo svg { width: 19px; height: 19px; } #todo kbd { background: #f4f6f7; color: #101214; border-color: #9aa5ad; }
+#inst { position: absolute; right: var(--r); bottom: var(--b); display: flex; align-items: center; gap: 12px; padding: 8px 14px; background: var(--glass); border-radius: 10px; } #inst .v { font: 800 46px/1 var(--f-head); min-width: 1.75em; text-align: right; padding-top: 6px; font-variant-numeric: tabular-nums; } #inst .v.fast { color: #ff8a8f; } #inst small { font-size: 15px; color: #c3ccd3; } #inst svg { display: block; } #limit svg { width: 54px; height: 54px; } .lamp { width: 27px; height: 27px; color: #3a444c; } .lamp.on { color: #3ddc84; } #beam.on { color: #5aa7ff; }
+#wait { position: absolute; inset: 0; display: grid; place-items: center; } #wait span { font: 800 26px/1 var(--f-head); background: var(--glass); border-radius: 10px; padding: 18px 26px 14px; }
+
+/* Touch controls. Lying down: buttons in the lower corners, mirrors in a row at the top, tips on the left. Upright: the road on top, the rest below. */
+#touch { display: none; } .touch #touch { display: block; } .touch { --pw: 66px; --ph: 54px; }
+.pad { position: absolute; display: grid; place-items: center; width: var(--pw); height: var(--ph); border-radius: 12px; border: 1px solid rgba(255, 255, 255, .4); background: var(--glass); color: #fff; font: 700 14px/1.1 var(--f-head); touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; padding: 4px 2px; } .pad svg { width: 28px; height: 28px; pointer-events: none; } .pad.down, .pad.on { background: #0063a6; }
+.pad.bl, .pad.ll { left: var(--l); } .pad.br, .pad.lr { left: calc(var(--l) + var(--pw) + 8px); } .pad.ll, .pad.lr, .pad.sl, .pad.sr { bottom: var(--b); } .pad.bl, .pad.br { bottom: calc(var(--b) + var(--ph) + 8px); } .pad.sl { left: calc(var(--l) + 2 * var(--pw) + 24px); } .pad.sr { left: calc(var(--l) + 3 * var(--pw) + 32px); }
+.pad.gas { width: 88px; height: 116px; right: var(--r); bottom: var(--b); } .pad.brake { width: 88px; height: 88px; right: calc(var(--r) + 96px); bottom: var(--b); } .pad.hi { right: var(--r); bottom: calc(var(--b) + 124px); width: 88px; height: 44px; }
+.touch #inst { right: auto; left: 50%; transform: translateX(-50%); padding: 5px 10px; gap: 8px; } .touch.steer #inst { left: auto; transform: none; right: calc(var(--r) + 194px); } .touch #inst .v { font-size: 30px; padding-top: 4px; } .touch #limit svg { width: 38px; height: 38px; } .touch .lamp { width: 20px; height: 20px; }
+.touch #top { width: min(320px, 40vw); } .touch #nav { padding: 5px 12px 5px 8px; gap: 8px; } .touch #nav b { font-size: 16px; } .touch #nav svg { width: 36px; height: 36px; } .touch #nav span { font-size: 15px; }
+.touch #tip { right: auto; bottom: auto; top: calc(var(--t) + 62px); width: min(320px, 40vw); font-size: 14.5px; line-height: 1.32; padding: 7px 10px 8px; } .touch #todo { gap: 5px; margin-top: 6px; } .touch #todo span { font-size: 14px; padding: 3px 8px 3px 5px; gap: 5px; } .touch #top:has(.toast) ~ #tip { visibility: hidden; }
+@media (orientation: portrait) {
+  #tip { width: auto; right: var(--r); bottom: calc(var(--b) + 84px); } #top, .touch #top { width: min(340px, 74vw); } .touch { --pic: 56%; --pw: min(84px, calc((100vw - 52px) * .205)); --ph: 60px; --big: min(120px, calc((100vw - 52px) * .295)); } .touch.steer { --ph: 48px; } .touch.play #road { height: var(--pic); }
+  .touch #tip { top: calc(var(--pic) + 6px); right: var(--r); width: auto; font-size: 16px; } .touch #todo span { font-size: 15px; } .touch #top:has(.toast) ~ #tip { visibility: visible; } .touch #inst, .touch.steer #inst { top: calc(var(--pic) - 58px); bottom: auto; right: auto; left: 50%; transform: translateX(-50%); }
+  .touch.steer .pad.ll, .touch.steer .pad.lr { bottom: calc(var(--b) + var(--ph) + 8px); } .touch.steer .pad.bl, .touch.steer .pad.br { bottom: calc(var(--b) + 2 * var(--ph) + 16px); } .pad.sl { left: var(--l); } .pad.sr { left: calc(var(--l) + var(--pw) + 8px); }
+  .pad.gas, .pad.brake { width: var(--big); height: 128px; } .pad.brake { right: calc(var(--r) + var(--big) + 8px); } .pad.hi { width: 58px; bottom: auto; top: calc(var(--pic) - 108px); } #fault { place-items: end stretch; padding: 10px; } #fault .sheet { width: 100%; padding: 16px; }
+}
+@media (orientation: portrait) and (max-height: 720px) { .touch { --pic: 50%; } .touch #tip { font-size: 15px; line-height: 1.3; } }
+@media (orientation: portrait) and (max-height: 600px) { .touch { --pic: 44%; --ph: 50px; } .touch.steer { --ph: 40px; } .touch .pad.gas, .touch .pad.brake { height: 108px; } .touch #tip { font-size: 14px; padding: 6px 10px; } .touch #todo { margin-top: 4px; } .touch #todo span { font-size: 13.5px; } .touch .toast { width: calc(100vw - 28px); padding: 6px 10px; font-size: 14px; line-height: 1.25; } .touch .toast b { font-size: 15.5px; } .touch #nav { max-width: 74vw; } }
+@media (orientation: portrait) and (min-width: 600px) { .touch { --pic: 68%; } }
+@media (max-width: 420px) { .btn { padding-inline: 13px; } }
+@media (max-width: 1100px) and (min-aspect-ratio: 1/1) { body:not(.touch) #tip { width: 42vw; font-size: 14.5px; padding: 8px 12px; } body:not(.touch) #todo span { font-size: 14px; } #inst .v { font-size: 34px; } #limit svg { width: 42px; height: 42px; } }
+@media (max-height: 460px) { .sheet { padding: 16px; gap: 10px; width: min(760px, 100%); } h1 { font-size: 26px; } #fault { padding: 8px; } #fault .sheet { width: min(470px, 54vw); padding: 14px; gap: 7px; } #fault h2 { font-size: 20px; } }
+@media (orientation: landscape) { .touch.looking #tip { opacity: .2; } }
+@media (orientation: landscape) and (max-width: 735px) { .touch.steer .pad.sl, .touch.steer .pad.sr { bottom: calc(var(--b) + var(--ph) + 8px); } }
+@media (orientation: landscape) and (max-height: 345px) { .touch { --ph: 44px; } .touch .pad.gas { height: 96px; } .touch .pad.brake { height: 76px; } .touch .pad.hi { bottom: calc(var(--b) + 103px); } .touch #tip { font-size: 13.5px; } .touch #top, .touch #tip { width: min(340px, 47vw); } .touch #todo span { font-size: 13px; } }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<canvas id="road" aria-label="Vägen sedd från förarplatsen"></canvas>
+<div id="hud" hidden>
+  <div id="way"><i></i></div>
+  <div id="top"><div id="nav" hidden></div><div id="toasts" class="stack" aria-live="polite"></div></div>
+  <button type="button" id="pause" aria-label="Pausa" title="Pausa (P)">II</button>
+  <div id="tip" hidden><b></b><span></span><div id="todo"></div></div>
+  <div id="inst"><span class="lamp" id="bl"></span><span id="limit"></span><span class="v" id="kmh">0</span><small>km/h</small><span class="lamp" id="beam"></span><span class="lamp" id="br"></span></div>
+  <div id="touch"></div>
+  <div id="wait" hidden><span></span></div>
+</div>
+<main id="menu" class="screen"><div class="in"></div></main>
+<div id="dlg" class="screen" role="dialog" aria-modal="true" aria-labelledby="dlg-h" hidden></div>
+<div id="fault" class="screen" role="alertdialog" aria-modal="true" aria-labelledby="fault-h" hidden></div>
+<noscript><p style="position:fixed;inset:20px;color:#fff">Spelet behöver JavaScript.</p></noscript>
+<script src="../signs.js"></script>
+<script src="world.js"></script>
+<script src="sim.js"></script>
+<script src="stage.js"></script>
+<script src="levels.js"></script>
+<script src="gl.js"></script>
+<script src="scene.js"></script>
+<script src="models.js"></script>
+<script src="view.js"></script>
+<script src="sound.js"></script>
+<script src="ui.js"></script>
+</body>
+</html>

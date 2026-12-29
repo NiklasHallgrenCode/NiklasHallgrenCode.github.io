@@ -772,6 +772,7 @@ legend { font-size: 14px; font-weight: 600; color: var(--ink-2); padding: 0; mar
   }
 
   /* ---------- practise ---------- */
+  const played = () => Object.values(load('game', null)?.levels || {}).filter(l => l?.stars > 0).length; // the driving game in spel/ saves its results here
   const hist = () => S.tests.length ? `<ul class="hist">${S.tests.slice(-5).reverse().map(t => `<li><span>${nice(t.d)}: <strong>${t.s} av ${EXAM.of}</strong>, ${t.s >= EXAM.pass ? 'godkänt' : 'underkänt'}</span><div class="pass${t.s >= EXAM.pass ? '' : ' no'}" aria-hidden="true"><span style="width:${t.s / EXAM.of * 100}%"></span></div></li>`).join('')}</ul><p class="small">Strecket visar gränsen för godkänt, ${EXAM.pass}.</p>` : '';
   const RUN = {
     __proto__: null,
@@ -787,6 +788,7 @@ legend { font-size: 14px; font-weight: 600; color: var(--ink-2); padding: 0; mar
     const { due, fresh } = cardPlan(), miss = missed().length, scenes = K.QUESTIONS.filter(q => q.sc).length, running = S.mock && !S.mock.res;
     return `<div class="head"><h1 tabindex="-1">Öva</h1><p class="lede">Tio minuter om dagen ger mer än en kväll i veckan. Börja med korten och ta sedan några frågor.</p></div>
       <div class="hub">
+        <section class="panel wide"><h2>Körspelet</h2><p>Sätt dig bakom ratten. Nio banor, från lugna gator till motorväg, mörker och en uppkörning, där de andra i trafiken följer reglerna. Gör du fel ser du varför.</p>${played() ? `<p class="small">${played()} av 9 banor klara.</p>` : ''}<div><a class="btn primary" href="spel/">Kör</a></div></section>
         <div class="stack"><section class="panel"><h2>Dagens kort</h2><p><span class="count">${due.length + fresh.length}</span> ${due.length && fresh.length ? `kort: ${cardsText(due.length, fresh.length)}` : due.length ? 'kort att repetera' : fresh.length ? (fresh.length === 1 ? 'nytt kort' : 'nya kort') : 'kort. Allt är klart för i dag'}</p>
           <p class="small">Det du kan kommer tillbaka allt mer sällan, och det du missar kommer tillbaka direkt.</p>
           <div class="row" role="group" aria-label="Typer av kort">${Object.entries(DECKS).map(([k, d]) => `<button type="button" class="pick" data-act="deck" data-d="${k}" data-key="dk-${k}" aria-pressed="${deckOn(k)}">${d.sv}</button>`).join('')}</div>
@@ -867,7 +869,7 @@ legend { font-size: 14px; font-weight: 600; color: var(--ink-2); padding: 0; mar
     const firstOpen = R.STAGES.find(st => st.skills.some(([id]) => (S.skills[id] || 0) < 3));
     return `<div class="head"><h1 tabindex="-1">Övningskörning</h1><p class="lede">${SKILLS.length} moment i ${R.STAGES.length} etapper, från en tom parkeringsplats till ett genrep inför körprovet. Ta dem i ordning, men gå tillbaka när något känns osäkert.</p></div>${subnav('#drive')}
       <div class="drive"><div class="stack">${R.STAGES.map((st, i) => { const k = st.skills.filter(([id]) => S.skills[id] === 3).length; return `<section class="panel"><div class="row between"><h2>${i + 1}. ${esc(st.sv)}</h2><span class="small num">${k} av ${st.skills.length} på egen hand</span></div><p>${md(st.where)}</p>${bar(k, st.skills.length)}<div class="skills">${SKILLS.filter(s => s.st === st).map(skillHtml).join('')}</div></section>`; }).join('')}</div>
-        <div class="stack">${logPanel()}<section class="panel"><h2>Till din handledare</h2><ul class="plain">${R.SUPERVISOR.map(x => `<li>${md(x)}</li>`).join('')}</ul></section></div></div>`;
+        <div class="stack">${logPanel()}<section class="panel"><h2>Öva i körspelet</h2><p>Träna väjning, blick och blinkers i lugn och ro innan du gör det på riktigt.</p><div><a class="btn" href="spel/">Öppna körspelet</a></div></section><section class="panel"><h2>Till din handledare</h2><ul class="plain">${R.SUPERVISOR.map(x => `<li>${md(x)}</li>`).join('')}</ul></section></div></div>`;
   }
   function testDay() {
     const T = R.TESTDAY, list = (h, x) => `<section class="panel"><h2>${h}</h2><ul class="cl">${x.map(([id, t]) => `<li><label><input type="checkbox" data-check="${id}"${S.checks[id] ? ' checked' : ''}><span>${esc(t)}</span></label></li>`).join('')}</ul></section>`;
@@ -956,7 +958,7 @@ legend { font-size: 14px; font-weight: 600; color: var(--ink-2); padding: 0; mar
     try { incoming = await unpack(code); } catch { return toast('Länken fungerar inte. Kopiera den igen från den andra enheten.'); }
     dialog(`<h2 id="dlg-h" tabindex="-1">Vill du använda det som finns i länken?</h2><p>I länken finns: ${tell(incoming).join(', ')}.</p><p>I den här webbläsaren finns: ${tell(S).join(', ')}. Det ersätts.</p><div class="row"><button type="button" class="btn primary" data-act="take">Ersätt med länken</button><button type="button" class="btn" data-act="close">Behåll det som finns här</button></div>`);
   }
-  function swap(next, text) { const old = copy(Object.fromEntries(Object.keys(BLANK).map(k => [k, S[k]]))); Object.assign(S, next); put(...Object.keys(BLANK)); refresh(); toast(text, () => { Object.assign(S, old); put(...Object.keys(BLANK)); refresh(); }); }
+  function swap(next, text, back) { const old = copy(Object.fromEntries(Object.keys(BLANK).map(k => [k, S[k]]))); Object.assign(S, next); put(...Object.keys(BLANK)); refresh(); toast(text, () => { Object.assign(S, old); put(...Object.keys(BLANK)); back?.(); refresh(); }); }
 
   /* ---------- actions ---------- */
   const ACT = {
@@ -992,8 +994,8 @@ legend { font-size: 14px; font-weight: 600; color: var(--ink-2); padding: 0; mar
       const url = location.href.split('#')[0] + '#progress=' + await pack(); let ok = true; try { await navigator.clipboard.writeText(url); } catch { ok = false; }
       dialog(`<h2 id="dlg-h" tabindex="-1">${ok ? 'Länken är kopierad' : 'Kopiera länken'}</h2><p>Öppna den i mobilen eller på en annan dator för att fortsätta där. Den innehåller allt du har markerat, dina datum och dina körpass, så ge den bara till någon som får se det.</p><label class="field">Länk<input class="search" readonly value="${esc(url)}"></label><div><button type="button" class="btn primary" data-act="close">Stäng</button></div>`);
     },
-    reset() { dialog(`<h2 id="dlg-h" tabindex="-1">Börja om?</h2><p>Det här tas bort från den här webbläsaren: ${tell(S).filter(x => !x.startsWith('0 ')).concat('alla dina svar och kort').join(', ').replace(/, (?=alla)/, ' och ')}.</p><div class="row"><button type="button" class="btn primary" data-act="wipe">Ta bort mina framsteg</button><button type="button" class="btn" data-act="close">Behåll dem</button></div>`); },
-    wipe() { dlg.close(); S.mock = null; put('mock'); swap(copy(BLANK), 'Dina framsteg är borttagna'); }, take() { dlg.close(); swap(incoming, 'Framstegen från länken är inlästa'); },
+    reset() { dialog(`<h2 id="dlg-h" tabindex="-1">Börja om?</h2><p>Det här tas bort från den här webbläsaren: ${tell(S).filter(x => !x.startsWith('0 ')).concat('alla dina svar och kort').join(', ').replace(/, (?=alla)/, ' och ')}${load('game', null) ? ' samt resultaten i körspelet' : ''}.</p><div class="row"><button type="button" class="btn primary" data-act="wipe">Ta bort mina framsteg</button><button type="button" class="btn" data-act="close">Behåll dem</button></div>`); },
+    wipe() { const game = load('game', null); dlg.close(); S.mock = null; put('mock'); try { localStorage.removeItem(KEY + 'game'); } catch { /* storage blocked */ } swap(copy(BLANK), 'Dina framsteg är borttagna', () => { if (game) save('game', game); }); }, take() { dlg.close(); swap(incoming, 'Framstegen från länken är inlästa'); },
     undo() { const f = undo; $('#toast').hidden = true; undo = null; f?.(); }
   };
   document.addEventListener('click', e => {
